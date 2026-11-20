@@ -15,16 +15,27 @@ import { saleOf } from "@/lib/catalog/sale";
 import { SaleBadge, WasPrice } from "@/components/shared/sale-price";
 import { InstalmentsMessage } from "@/components/shared/instalments-message";
 import { CableVariantPicker } from "@/components/cables/cable-variant-picker";
+import { MeterTailPicker } from "@/components/cables/meter-tail-picker";
 
 /** Cables: trade product (ex VAT first); meter tails add the pack-size picker. */
-export function CablePurchasePanel({ product, siblings }: { product: CableProduct; siblings: CableProduct[] }) {
+export function CablePurchasePanel({
+  product,
+  siblings,
+  tailOptions,
+}: {
+  product: CableProduct;
+  siblings: CableProduct[];
+  /** Install kit: longer meter tail packs that can be added on top of the included 1m tails. */
+  tailOptions?: CableProduct[];
+}) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [tail, setTail] = useState<CableProduct | null>(null);
   const addItem = useCart((s) => s.addItem);
   const { isWishlisted, toggle } = useWishlist();
   const wishlisted = isWishlisted(product.id);
 
-  const total = product.price * quantity;
+  const total = Math.round((product.price + (tail?.price ?? 0)) * quantity * 100) / 100;
   const sale = saleOf(product.price, product.compareAtPrice);
   const saleOff = sale ? Math.round(sale.off * quantity * 100) / 100 : 0;
   const totalExVat = Math.round((total / 1.2) * 100) / 100;
@@ -50,6 +61,10 @@ export function CablePurchasePanel({ product, siblings }: { product: CableProduc
 
       {siblings.length > 1 && <CableVariantPicker product={product} siblings={siblings} />}
 
+      {tailOptions && tailOptions.length > 0 && (
+        <MeterTailPicker options={tailOptions} selected={tail} onChange={setTail} />
+      )}
+
       <div>
         <p className="text-sm font-medium text-foreground">Quantity</p>
         <div className="mt-1.5">
@@ -73,6 +88,19 @@ export function CablePurchasePanel({ product, siblings }: { product: CableProduc
             },
             quantity,
           );
+          if (tail) {
+            addItem(
+              {
+                id: tail.id,
+                category: "cables",
+                name: tail.name,
+                brand: tail.brand,
+                image: tail.image,
+                price: tail.price,
+              },
+              quantity,
+            );
+          }
           setAdded(true);
           window.setTimeout(() => setAdded(false), 2000);
         }}
@@ -91,7 +119,12 @@ export function CablePurchasePanel({ product, siblings }: { product: CableProduc
         eager
         label="Or buy now with"
         keepCart
-        lines={[{ productId: product.id, category: "cables", name: product.name, unitPrice: product.price, quantity }]}
+        lines={[
+          { productId: product.id, category: "cables", name: product.name, unitPrice: product.price, quantity },
+          ...(tail
+            ? [{ productId: tail.id, category: "cables" as const, name: tail.name, unitPrice: tail.price, quantity }]
+            : []),
+        ]}
       />
       <InstalmentsMessage amount={total} className="mt-1" />
 

@@ -109,6 +109,19 @@ export default async function CableDetailPage({ params }: { params: Promise<{ sl
     : [product];
   const isFamily = siblings.length > 1;
 
+  // Standard install kit: longer meter tail packs (2 × 25mm²) customers can add on top of the included 1m tails.
+  const tailOptions =
+    product.variantGroup === "ocunio-ev-ultra-install-kit-spd"
+      ? catalog
+          .filter(
+            (p) =>
+              p.variantGroup === "doncaster-cables-meter-tail-pack" &&
+              p.core === "2 × 25mm²" &&
+              (p.length === "2m" || p.length === "3m"),
+          )
+          .sort((a, b) => lengthValue(a.length) - lengthValue(b.length))
+      : undefined;
+
   // Other products, one card per family.
   const others = new Map<string, typeof catalog>();
   for (const p of catalog) {
@@ -172,7 +185,7 @@ export default async function CableDetailPage({ params }: { params: Promise<{ sl
                 )}
               </div>
 
-              <CablePurchasePanel product={product} siblings={siblings} />
+              <CablePurchasePanel product={product} siblings={siblings} tailOptions={tailOptions} />
             </div>
           </div>
         </section>

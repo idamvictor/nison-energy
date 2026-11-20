@@ -5,6 +5,7 @@ import { keepScrollOnNextNav } from "@/components/shared/scroll-manager";
 
 import type { CableProduct } from "@/lib/catalog/types";
 import { lengthValue } from "@/lib/catalog/cable-attrs";
+import { swatchColour } from "@/lib/catalog/colour-swatches";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,12 @@ export function CableVariantPicker({ product, siblings }: { product: CableProduc
     (a, b) => lengthValue(a) - lengthValue(b),
   );
   const cores = [...new Set(siblings.map((p) => p.core).filter((v): v is string => !!v))].sort();
-  const find = (length?: string, core?: string) => siblings.find((p) => p.length === length && p.core === core);
+  // Charger packs (e.g. the Hypervolt installer pack) also come in colours, in stored order.
+  const colours = [...new Set(siblings.map((p) => p.colour).filter((v): v is string => !!v))];
+  const find = (length?: string, core?: string) =>
+    siblings.find(
+      (p) => p.length === length && p.core === core && (colours.length === 0 || p.colour === product.colour),
+    ) ?? siblings.find((p) => p.length === length && p.core === core);
   // One full label per pack (same wording at every length).
   const labelOf = (core: string) => {
     const p = siblings.find((s) => s.core === core);
@@ -47,36 +53,76 @@ export function CableVariantPicker({ product, siblings }: { product: CableProduc
   // Changing one axis keeps the other where that pack exists.
   const pickLength = (length: string) => go(find(length, product.core) ?? siblings.find((p) => p.length === length));
   const pickCore = (core: string) => go(find(product.length, core) ?? siblings.find((p) => p.core === core));
+  // Changing colour keeps the length.
+  const pickColour = (colour: string) =>
+    go(
+      siblings.find((p) => p.colour === colour && p.length === product.length) ??
+        siblings.find((p) => p.colour === colour),
+    );
 
   // Length-only families (e.g. the EV Ultra install kit in 5m–20m): one row of
-  // lengths — the price above updates with the choice.
+  // lengths — the price above updates with the choice. Charger packs: the
+  // length is the charger's tethered cable, plus a colour row.
   if (cores.length === 0) {
     return (
-      <fieldset>
-        <legend className="text-sm font-medium text-foreground">Cable length</legend>
-        <div
-          className="mt-2 grid gap-1 rounded-xl bg-secondary p-1 ring-1 ring-border"
-          style={{ gridTemplateColumns: `repeat(${lengths.length}, minmax(0, 1fr))` }}
-        >
-          {lengths.map((length) => {
-            const active = length === product.length;
-            return (
-              <button
-                key={length}
-                type="button"
-                aria-pressed={active}
-                onClick={() => pickLength(length)}
-                className={cn(
-                  "h-10 rounded-lg text-sm font-semibold transition-all",
-                  active ? "bg-foreground text-background shadow-sm" : "text-foreground/70 hover:bg-background",
-                )}
-              >
-                {length}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      <div className="flex flex-col gap-5">
+        <fieldset>
+          <legend className="text-sm font-medium text-foreground">
+            {colours.length > 0 ? "Charger cable length" : "Cable length"}
+          </legend>
+          <div
+            className="mt-2 grid gap-1 rounded-xl bg-secondary p-1 ring-1 ring-border"
+            style={{ gridTemplateColumns: `repeat(${lengths.length}, minmax(0, 1fr))` }}
+          >
+            {lengths.map((length) => {
+              const active = length === product.length;
+              return (
+                <button
+                  key={length}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => pickLength(length)}
+                  className={cn(
+                    "h-10 rounded-lg text-sm font-semibold transition-all",
+                    active ? "bg-foreground text-background shadow-sm" : "text-foreground/70 hover:bg-background",
+                  )}
+                >
+                  {length}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        {colours.length > 1 && (
+          <fieldset>
+            <legend className="text-sm font-medium text-foreground">
+              Colour: <span className="font-semibold">{product.colour}</span>
+            </legend>
+            <div className="mt-2.5 flex flex-wrap items-center gap-3">
+              {colours.map((colour) => {
+                const active = colour === product.colour;
+                return (
+                  <button
+                    key={colour}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={colour}
+                    title={colour}
+                    onClick={() => pickColour(colour)}
+                    className={cn(
+                      "block size-8 shrink-0 rounded-full ring-1 ring-black/15 transition-shadow",
+                      active
+                        ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                        : "hover:ring-2 hover:ring-foreground/40",
+                    )}
+                    style={{ backgroundColor: swatchColour(colour) }}
+                  />
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+      </div>
     );
   }
 

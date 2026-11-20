@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { CableProduct } from "@/lib/catalog/types";
 import { lengthValue } from "@/lib/catalog/cable-attrs";
+import { swatchColour } from "@/lib/catalog/colour-swatches";
 import { cn } from "@/lib/utils";
 import { tagClass } from "@/components/accessories/accessory-product-tag";
 import { useWishlist } from "@/lib/wishlist/store";
@@ -29,6 +30,9 @@ export function CableCard({ variants, quickAdd }: { variants: CableProduct[]; qu
   const lengths = [...new Set(variants.map((v) => v.length).filter((l): l is string => !!l))].sort(
     (a, b) => lengthValue(a) - lengthValue(b),
   );
+
+  // Charger packs (e.g. Hypervolt): colours, in stored order.
+  const colours = [...new Set(variants.map((v) => v.colour).filter((c): c is string => !!c))];
 
   const { isWishlisted, toggle } = useWishlist();
   const wishlisted = isWishlisted(product.id);
@@ -91,7 +95,9 @@ export function CableCard({ variants, quickAdd }: { variants: CableProduct[]; qu
         <CardTitle className="text-lg leading-snug">{title}</CardTitle>
         {family && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">{variants.length} sizes ·</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              {colours.length > 1 ? `${lengths.length} lengths` : `${variants.length} sizes`} ·
+            </span>
             {lengths.map((length) => (
               <span
                 key={length}
@@ -99,6 +105,18 @@ export function CableCard({ variants, quickAdd }: { variants: CableProduct[]; qu
               >
                 {length}
               </span>
+            ))}
+          </div>
+        )}
+        {colours.length > 1 && (
+          <div className="flex items-center gap-2" aria-label={`Colours: ${colours.join(", ")}`}>
+            {colours.map((colour) => (
+              <span
+                key={colour}
+                title={colour}
+                className="block size-5 rounded-full ring-1 ring-black/15"
+                style={{ backgroundColor: swatchColour(colour) }}
+              />
             ))}
           </div>
         )}

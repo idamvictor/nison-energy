@@ -1,0 +1,268 @@
+{
+  "source": "Ocunio Bundles.docx",
+  "brand": "Ocunio Energy",
+  "packs": [
+    {
+      "name": "Basic EV Charger Installation Kit",
+      "docTitle": "Basic EV Charger Installation Kit",
+      "sku": "OCU-EV-KIT-BK",
+      "image": "image1.jpeg",
+      "description": [
+        "The Basic EV Charger Installation Kit is a convenient, contractor-ready accessory bundle supplied by Ocunio, curated to streamline domestic and light commercial EV chargepoint installations. It brings together essential cabling, fire-rated fixings, and termination hardware in one ready-to-deploy pack, eliminating multi-item sourcing delays and ensuring electrical contractors arrive on-site with matched components for a fast, neat, compliant fitment.",
+        "The kit includes 10m of Doncaster Tuff non-armoured EV cable, paired with 25 × 15–18mm LINIAN clips for rapid, 18th Edition-compliant, fire-rated surface clipping without wall plugs or screws. For clean consumer unit and isolator connections, the pack includes a 1m Doncaster double-insulated tails kit alongside a dedicated tails gland and two compression glands to maintain secure mechanical retention and enclosure ingress integrity.",
+        "Completing the bundle is a WCED terminal block kit (blue, brown, and green) for organised, reliable conductor splitting and earthing connections. Ideal for standard single-phase domestic EV charger setups where armoured SWA cabling is not required, this all-in-one installation pack helps contractors save preparation time while delivering a tidy, professional finish on every job.",
+        "## Key Features",
+        "- 10m Doncaster Tuff Non-Armoured EV Cable: Durable, flexible combined EV power and data cabling engineered for straightforward domestic routing.",
+        "- 25 × 15–18mm LINIAN Clips: Single-component, fire-rated push-in cable fixings for rapid, neat, and BS 7671 compliant surface mounting.",
+        "- 1m Doncaster Double-Insulated Tails Kit: Heavy-duty meter tails supplied for safe, compliant supply interconnection.",
+        "- Complete Gland Pack: Includes 2 × compression glands and 1 × tails gland for secure cable strain relief and enclosure sealing.",
+        "- WCED Terminal Block Kit: Colour-coded connector blocks (blue, brown, and green) for tidy live, neutral, and earth terminations."
+      ],
+      "features": [
+        "EV installation accessories kit",
+        "10m non-armoured EV cable",
+        "25 fire-rated 15–18mm clips",
+        "1m double-insulated meter tails",
+        "Complete gland pack included",
+        "WCED terminal block kit",
+        "BS 7671 compliant fixings"
+      ],
+      "specs": [
+        {
+          "label": "EV Cable",
+          "value": "10m Doncaster Tuff non-armoured EV cable; durable, flexible combined power and data cabling for straightforward domestic routing"
+        },
+        {
+          "label": "Cable Clips",
+          "value": "25 x LINIAN 15–18mm clips; single-component, fire-rated, push-in fixings for quick, neat, BS 7671 compliant surface mounting"
+        },
+        {
+          "label": "Meter Tails",
+          "value": "1m Doncaster double-insulated tails kit; heavy-duty tails for safe, compliant supply interconnection"
+        },
+        {
+          "label": "Gland Pack",
+          "value": "2 x compression glands and 1 x tails gland; secure cable strain relief and enclosure sealing"
+        },
+        {
+          "label": "Terminal Blocks",
+          "value": "WCED terminal block kit; colour-coded blocks (blue, brown, green) for tidy live, neutral and earth terminations"
+        }
+      ],
+      "incVat": "94.80"
+    },
+    {
+      "name": "The Complete Ohme Home Pro Installer Pack",
+      "docTitle": "The Complete Ohme Home Pro Installer Pack",
+      "sku": "OCU-EV-KIT-OH",
+      "image": "image2.jpeg",
+      "description": [
+        "The Complete Ohme Home Pro Installer Pack is an all-in-one, contractor-ready domestic EV charging bundle supplied by Ocunio, combining the popular Ohme Home Pro 5m tethered smart EV charger with essential installation cabling, fire-rated fixings, and termination hardware. Designed to eliminate multi-item sourcing delays and streamline on-site workflows, this comprehensive package ensures electrical contractors arrive at every single-phase residential job with fully matched components for a fast, neat, and regulation-compliant fitment.",
+        "At the centre of the pack is the Ohme Home Pro EV Charger (5m cable)—a sleek, intelligent 7.4kW wallbox featuring an interactive LCD screen, dynamic smart tariff integration, solar compatibility, built-in PEN fault protection, and 4G cellular connectivity. To connect the charger quickly and cleanly, the bundle supplies 10m of Doncaster Tuff non-armoured EV coiled cable alongside 25 × 15–18mm LINIAN clips for rapid, 18th Edition-compliant fire-rated surface clipping without wall plugs or screws.",
+        "Completing the installation kit are a 1m Doncaster double-insulated tails kit, 2 × compression glands, 1 × tails gland, and a WCED terminal block kit (blue, brown, and green) for organised, reliable conductor splitting and enclosure sealing. Ideal for standard domestic installations where armoured SWA cabling is not required, this ready-to-deploy installer pack saves valuable preparation time while delivering a tidy, professional finish.",
+        "## Key Product Features",
+        "- Ohme Home Pro EV Charger (5m): Compact 7.4kW tethered smart charger equipped with a 5m Type 2 cable, interactive LCD, smart tariff automation, and integrated PEN fault protection.",
+        "- 10m Doncaster Tuff Non-Armoured EV Coiled Cable: Durable, flexible combined power and data cabling engineered for straightforward domestic routing.",
+        "- 25 × 15–18mm LINIAN Clips: Single-component, fire-rated push-in cable fixings for rapid, neat, and BS 7671 compliant surface mounting.",
+        "- 1m Doncaster Double-Insulated Tails Kit: Heavy-duty meter tails supplied for safe, compliant supply interconnection.",
+        "- Complete Gland & Termination Hardware: Includes 2 × compression glands, 1 × tails gland, and a colour-coded WCED terminal block kit (blue, brown, and green) for secure, tidy terminations."
+      ],
+      "features": [
+        "Ohme Home Pro EV charger installation bundle",
+        "7.4kW tethered smart charger",
+        "5m Type 2 cable",
+        "Interactive LCD",
+        "Smart tariff automation",
+        "Integrated PEN fault protection",
+        "10m non-armoured EV cable",
+        "Clips, tails and glands included"
+      ],
+      "specs": [
+        {
+          "label": "Charger",
+          "value": "Ohme Home Pro EV charger (5m); compact 7.4kW tethered smart charger"
+        },
+        {
+          "label": "Charging Cable",
+          "value": "5m Type 2 tethered cable"
+        },
+        {
+          "label": "Smart Features",
+          "value": "Interactive LCD; smart tariff automation"
+        },
+        {
+          "label": "Protection",
+          "value": "Integrated PEN fault protection"
+        },
+        {
+          "label": "Supply Cable",
+          "value": "10m Doncaster Tuff non-armoured EV coiled cable; durable, flexible combined power and data cabling for straightforward domestic routing"
+        },
+        {
+          "label": "Cable Clips",
+          "value": "25 x LINIAN 15–18mm clips; single-component, fire-rated, push-in fixings for quick, neat, BS 7671 compliant surface mounting"
+        },
+        {
+          "label": "Meter Tails",
+          "value": "1m Doncaster double-insulated tails kit; heavy-duty tails for safe, compliant supply interconnection"
+        },
+        {
+          "label": "Glands & Terminations",
+          "value": "2 x compression glands, 1 x tails gland and a WCED terminal block kit (blue, brown, green) for secure, tidy terminations"
+        }
+      ],
+      "incVat": "718.80"
+    },
+    {
+      "name": "The Complete Ohme ePod Installer Pack",
+      "docTitle": "The Complete Ohme Home Pro Installer Pack",
+      "sku": "OCU-EV-KIT-OE",
+      "image": "image3.jpeg",
+      "description": [
+        "The Complete Ohme ePod Installer Pack is an all-in-one, contractor-ready domestic EV charging bundle supplied by Ocunio, combining the sleek Ohme ePod socketed smart EV charger with essential installation cabling, fire-rated fixings, and termination hardware. Designed to eliminate multi-item sourcing delays and streamline on-site workflows, this comprehensive package ensures electrical contractors arrive at every single-phase residential job with fully matched components for a fast, neat, and regulation-compliant fitment.",
+        "At the centre of the pack is the Ohme ePod EV Charger (socketed)—a compact, discreet 7.4kW untethered wallbox featuring a universal Type 2 socket, dynamic smart tariff integration, solar compatibility, built-in PEN fault protection, and 4G cellular connectivity. To connect the charger quickly and cleanly, the bundle supplies 10m of Doncaster Tuff non-armoured EV coiled cable alongside 25 × 15–18mm LINIAN clips for rapid, 18th Edition-compliant fire-rated surface clipping without wall plugs or screws.",
+        "Completing the installation kit are a 1m Doncaster double-insulated tails kit, 2 × compression glands, 1 × tails gland, and a WCED terminal block kit (blue, brown, and green) for organised, reliable conductor splitting and enclosure sealing. Ideal for standard domestic installations where armoured SWA cabling is not required, this ready-to-deploy installer pack saves valuable preparation time while delivering a tidy, professional finish.",
+        "## Key Product Features",
+        "- Ohme ePod EV Charger (Socketed): Compact 7.4kW untethered smart charger featuring a universal Type 2 socket, smart tariff automation, and integrated PEN fault protection.",
+        "- 10m Doncaster Tuff Non-Armoured EV Coiled Cable: Durable, flexible combined power and data cabling engineered for straightforward domestic routing.",
+        "- 25 × 15–18mm LINIAN Clips: Single-component, fire-rated push-in cable fixings for rapid, neat, and BS 7671 compliant surface mounting.",
+        "- 1m Doncaster Double-Insulated Tails Kit: Heavy-duty meter tails supplied for safe, compliant supply interconnection.",
+        "- Complete Gland & Termination Hardware: Includes 2 × compression glands, 1 × tails gland, and a colour-coded WCED terminal block kit (blue, brown, and green) for secure, tidy terminations."
+      ],
+      "features": [
+        "Ohme ePod EV charger installation bundle",
+        "7.4kW untethered smart charger",
+        "Universal Type 2 socket",
+        "Smart tariff automation",
+        "Integrated PEN fault protection",
+        "10m non-armoured EV cable",
+        "Clips, tails and glands included"
+      ],
+      "specs": [
+        {
+          "label": "Charger",
+          "value": "Ohme ePod EV charger (socketed); compact 7.4kW untethered smart charger"
+        },
+        {
+          "label": "Connector",
+          "value": "Universal Type 2 socket; untethered, so a Type 2 charging cable is needed"
+        },
+        {
+          "label": "Smart Features",
+          "value": "Smart tariff automation"
+        },
+        {
+          "label": "Protection",
+          "value": "Integrated PEN fault protection"
+        },
+        {
+          "label": "Supply Cable",
+          "value": "10m Doncaster Tuff non-armoured EV coiled cable; durable, flexible combined power and data cabling for straightforward domestic routing"
+        },
+        {
+          "label": "Cable Clips",
+          "value": "25 x LINIAN 15–18mm clips; single-component, fire-rated, push-in fixings for quick, neat, BS 7671 compliant surface mounting"
+        },
+        {
+          "label": "Meter Tails",
+          "value": "1m Doncaster double-insulated tails kit; heavy-duty tails for safe, compliant supply interconnection"
+        },
+        {
+          "label": "Glands & Terminations",
+          "value": "2 x compression glands, 1 x tails gland and a WCED terminal block kit (blue, brown, green) for secure, tidy terminations"
+        }
+      ],
+      "incVat": "685.20"
+    },
+    {
+      "name": "The Complete Hypervolt Home 3 Pro Installer Pack",
+      "docTitle": "The Complete Hypervolt Home 3 Pro Installer Pack",
+      "sku": "OCU-EV-KIT-HY",
+      "image": "image4.jpeg",
+      "description": [
+        "The Complete Hypervolt Home 3 Pro Installer Pack is an all-in-one, contractor-ready domestic EV charging bundle supplied by Ocunio, combining the flagship Hypervolt Home 3 Pro tethered smart EV charger with essential installation cabling, fire-rated fixings, and termination hardware. Designed to eliminate multi-item sourcing delays and streamline on-site workflows, this comprehensive package ensures electrical contractors arrive at every single-phase residential job with fully matched components for a fast, neat, and regulation-compliant fitment.",
+        "At the centre of the pack is the Hypervolt Home 3 Pro EV Charger, available in 5m, 7.5m, and 10m tethered cable options—a sleek, British-engineered 7.4kW smart wallbox featuring dynamic load management, solar surplus integration, smart tariff scheduling, and built-in PEN fault protection. To connect the charger quickly and cleanly, the bundle supplies 10m of Doncaster Tuff non-armoured EV coiled cable alongside 25 × 15–18mm LINIAN clips for rapid, 18th Edition-compliant fire-rated surface clipping without wall plugs or screws.",
+        "Completing the installation kit are a 1m Doncaster double-insulated tails kit, 2 × compression glands, 1 × tails gland, and a WCED terminal block kit (blue, brown, and green) for organised, reliable conductor splitting and enclosure sealing. Ideal for standard domestic installations where armoured SWA cabling is not required, this ready-to-deploy installer pack saves valuable preparation time while delivering a tidy, professional finish.",
+        "## Key Product Features",
+        "- Hypervolt Home 3 Pro EV Charger (Tethered): Flagship 7.4kW tethered smart charger available with 5m, 7.5m, or 10m Type 2 cable lengths, solar integration, dynamic load balancing, and built-in PEN fault protection.",
+        "- 10m Doncaster Tuff Non-Armoured EV Coiled Cable: Durable, flexible combined power and data cabling engineered for straightforward domestic routing.",
+        "- 25 × 15–18mm LINIAN Clips: Single-component, fire-rated push-in cable fixings for rapid, neat, and BS 7671 compliant surface mounting.",
+        "- 1m Doncaster Double-Insulated Tails Kit: Heavy-duty meter tails supplied for safe, compliant supply interconnection.",
+        "- Complete Gland & Termination Hardware: Includes 2 × compression glands, 1 × tails gland, and a colour-coded WCED terminal block kit (blue, brown, and green) for secure, tidy terminations."
+      ],
+      "features": [
+        "Hypervolt Home 3 Pro EV charger installation bundle",
+        "7.4kW tethered smart charger",
+        "5m, 7.5m or 10m cable",
+        "Solar integration",
+        "Dynamic load balancing",
+        "Built-in PEN fault protection",
+        "10m non-armoured EV cable",
+        "Clips, tails and glands included"
+      ],
+      "specs": [
+        {
+          "label": "Charger",
+          "value": "Hypervolt Home 3 Pro EV charger (tethered); flagship 7.4kW smart charger"
+        },
+        {
+          "label": "Charging Cable",
+          "value": "Tethered Type 2 cable; available in 5m, 7.5m or 10m lengths"
+        },
+        {
+          "label": "Smart Features",
+          "value": "Solar integration; dynamic load balancing"
+        },
+        {
+          "label": "Protection",
+          "value": "Built-in PEN fault protection"
+        },
+        {
+          "label": "Supply Cable",
+          "value": "10m Doncaster Tuff non-armoured EV coiled cable; durable, flexible combined power and data cabling for straightforward domestic routing"
+        },
+        {
+          "label": "Cable Clips",
+          "value": "25 x LINIAN 15–18mm clips; single-component, fire-rated, push-in fixings for quick, neat, BS 7671 compliant surface mounting"
+        },
+        {
+          "label": "Meter Tails",
+          "value": "1m Doncaster double-insulated tails kit; heavy-duty tails for safe, compliant supply interconnection"
+        },
+        {
+          "label": "Glands & Terminations",
+          "value": "2 x compression glands, 1 x tails gland and a WCED terminal block kit (blue, brown, green) for secure, tidy terminations"
+        }
+      ],
+      "variantGroup": "ocunio-hypervolt-home-3-pro-installer-pack",
+      "lengths": [
+        {
+          "length": "5m",
+          "incVat": "798.00"
+        },
+        {
+          "length": "7.5m",
+          "incVat": "838.80"
+        },
+        {
+          "length": "10m",
+          "incVat": "883.20"
+        }
+      ],
+      "colours": [
+        {
+          "colour": "Black",
+          "chargerSku": "HV3PROAAUB050T"
+        },
+        {
+          "colour": "White",
+          "chargerSku": "HV3PROAAUW050T2"
+        },
+        {
+          "colour": "Space Grey",
+          "chargerSku": "HV3PROAASG050T2"
+        }
+      ]
+    }
+  ]
+}

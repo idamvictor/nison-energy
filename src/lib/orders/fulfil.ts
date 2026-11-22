@@ -19,6 +19,7 @@ import type { PricedLine } from "@/lib/orders/pricing";
 import type { OrderWithItems } from "@/lib/orders/types";
 import { invoiceFor, paymentMethodLabel } from "@/lib/orders/invoice";
 import { buildOrderInvoicePdf } from "@/lib/pdf/order-invoice";
+import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
 
 type DraftDetails = ContactDetails & { termsAcceptedAt?: string };
 
@@ -93,6 +94,13 @@ export async function sendPaidOrderEmails(order: OrderWithItems): Promise<void> 
     replyTo: order.email,
     ...staffOrderAlert(order, { paymentMethod: invoice.paymentMethod }),
   });
+  // The supplier purchase order, ready for staff to forward (we hold no stock).
+  try {
+    const po = supplierOrder(order, await supplierOrderLines(order));
+    await sendEmail({ to: staff, subject: po.subject, html: po.html });
+  } catch (err) {
+    console.error("[supplier-order] could not build the purchase order:", err);
+  }
 }
 
 async function findOrder(sessionId: string): Promise<OrderWithItems | null> {

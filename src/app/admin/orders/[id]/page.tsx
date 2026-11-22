@@ -15,6 +15,10 @@ import {
 import { OrderStatusSelect } from "@/components/admin/orders/order-status-select";
 import { PaymentStatusBadge } from "@/components/admin/orders/payment-status-badge";
 import { getOrder } from "@/lib/orders/queries";
+import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
+import { SupplierOrderCard } from "@/components/admin/orders/supplier-order-card";
+import { getStaffEmails } from "@/lib/email/recipients";
+import { getCurrentUser } from "@/lib/auth/session";
 import type { OrderStatus } from "@/lib/orders/types";
 import { formatCurrency } from "@/lib/currency";
 
@@ -61,6 +65,13 @@ export default async function OrderDetailPage({
   const { id } = await params;
   const order = await getOrder(id);
   if (!order) notFound();
+  const [po, staffEmails, me] = await Promise.all([
+    supplierOrderLines(order).then((lines) => supplierOrder(order, lines)),
+    getStaffEmails(),
+    getCurrentUser(),
+  ]);
+  const myEmail = me?.email.toLowerCase() ?? "";
+  const defaultEmail = staffEmails.includes(myEmail) ? myEmail : (staffEmails[0] ?? "");
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-5">
@@ -178,6 +189,15 @@ export default async function OrderDetailPage({
               </div>
             </CardContent>
           </Card>
+
+          <SupplierOrderCard
+            orderId={order.id}
+            reference={order.reference}
+            subject={po.subject}
+            text={po.text}
+            staffEmails={staffEmails}
+            defaultEmail={defaultEmail}
+          />
 
           {order.notes && (
             <Card>

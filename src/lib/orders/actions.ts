@@ -5,7 +5,9 @@ import { after } from "next/server";
 
 import { prisma } from "@/lib/db";
 import { getCurrentUser, requirePermission } from "@/lib/auth/session";
-import { createOrder, toOrderRecord, validateContactDetails } from "@/lib/orders/queries";
+import { createOrder, getOrder, toOrderRecord, validateContactDetails } from "@/lib/orders/queries";
+import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
+import { getStaffEmails } from "@/lib/email/recipients";
 import { priceCart, type PricedLine } from "@/lib/orders/pricing";
 import { deliveryLabelFor } from "@/lib/orders/delivery";
 import { checkUkPostcode } from "@/lib/postcode";
@@ -275,6 +277,22 @@ export async function updateOrderStatus(
   revalidatePath("/account/orders");
   revalidatePath("/account/inbox");
   revalidateTag(CACHE_TAGS.orders, { expire: 0 });
+  return { ok: true };
+}
+
+/**
+ * Email this order's supplier purchase order to one staff member, to forward
+ * to the supplier. Only team emails are allowed; the PO is rebuilt here from
+ * the order, never taken from the client.
+ */
+export async function sendSupplierOrderToStaff(orderId: string, email: string): Promise<OrderActionResult> {
+  await requirePermission("orders.edit");
+  const to = email.trim().toLowerCase();
+  if (!(await getStaffEmails()).includes(to)) return { ok: false, error: "Choose a staff email." };
+  const order = await getOrder(orderId);
+  if (!order) return { ok: false, error: "Order not found." };
+  const po = supplierOrder(order, await supplierOrderLines(order));
+  await sendEmail({ to, subject: po.subject, html: po.html });
   return { ok: true };
 }
 

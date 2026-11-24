@@ -46,6 +46,7 @@ import { DatasheetsField } from "@/components/admin/catalog/datasheet-upload-fie
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth/client";
 import { formatPercentOff } from "@/lib/catalog/sale";
+import { exVatOf, incVatOf } from "@/lib/pricing-review/types";
 import { can } from "@/lib/auth/permissions";
 import {
   accessoryPhases,
@@ -580,17 +581,7 @@ export function ProductForm({
                 placeholder="e.g. 5m"
               />
             </Field>
-            <Field label="Price (£, inc. VAT)">
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                readOnly={pricingLocked}
-                className={pricingLocked ? "bg-muted" : undefined}
-              />
-            </Field>
+            <VatPriceFields label="Price" value={price} onChange={setPrice} locked={pricingLocked} />
             <SaleFields
               onSale={onSale}
               setOnSale={setOnSale}
@@ -668,17 +659,7 @@ export function ProductForm({
                 placeholder="5m, 10m"
               />
             </Field>
-            <Field label="Price (£, inc. VAT)">
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                readOnly={pricingLocked}
-                className={pricingLocked ? "bg-muted" : undefined}
-              />
-            </Field>
+            <VatPriceFields label="Price" value={price} onChange={setPrice} locked={pricingLocked} />
             <SaleFields
               onSale={onSale}
               setOnSale={setOnSale}
@@ -698,17 +679,7 @@ export function ProductForm({
             <CardTitle>Pricing</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Price (£, inc. VAT)">
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                readOnly={pricingLocked}
-                className={pricingLocked ? "bg-muted" : undefined}
-              />
-            </Field>
+            <VatPriceFields label="Price" value={price} onChange={setPrice} locked={pricingLocked} />
             <SaleFields
               onSale={onSale}
               setOnSale={setOnSale}
@@ -998,6 +969,67 @@ function SortableGalleryItem({
   );
 }
 
+/**
+ * Ex VAT + Inc VAT inputs side by side; typing in either fills the other.
+ * The inc-VAT text (`value`) is what's saved; the ex-VAT text is kept as typed
+ * so it isn't rewritten mid-typing.
+ */
+function VatPriceFields({
+  label,
+  value,
+  onChange,
+  locked,
+  compact,
+}: {
+  label: string;
+  value: string;
+  onChange: (incVat: string) => void;
+  locked: boolean;
+  /** Inside the sale toggle: placeholders instead of field labels. */
+  compact?: boolean;
+}) {
+  const toEx = (inc: string) => (inc.trim() === "" || Number.isNaN(Number(inc)) ? "" : exVatOf(Number(inc)).toFixed(2));
+  const [exText, setExText] = useState(() => toEx(value));
+
+  const onEx = (text: string) => {
+    setExText(text);
+    onChange(text.trim() === "" || Number.isNaN(Number(text)) ? "" : incVatOf(Number(text)).toFixed(2));
+  };
+  const onInc = (text: string) => {
+    onChange(text);
+    setExText(toEx(text));
+  };
+
+  const inputProps = {
+    type: "number" as const,
+    min: 0,
+    step: "0.01",
+    readOnly: locked,
+    className: locked ? "bg-muted" : undefined,
+  };
+  const exLabel = `${label} (£, ex. VAT)`;
+  const incLabel = `${label} (£, inc. VAT)`;
+
+  if (compact) {
+    return (
+      <>
+        <Input {...inputProps} value={exText} onChange={(e) => onEx(e.target.value)} placeholder={exLabel} aria-label={exLabel} />
+        <Input {...inputProps} value={value} onChange={(e) => onInc(e.target.value)} placeholder={incLabel} aria-label={incLabel} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Field label={exLabel}>
+        <Input {...inputProps} value={exText} onChange={(e) => onEx(e.target.value)} />
+      </Field>
+      <Field label={incLabel}>
+        <Input {...inputProps} value={value} onChange={(e) => onInc(e.target.value)} />
+      </Field>
+    </>
+  );
+}
+
 /** "On sale" toggle + the sale price it reveals (product pricing cards). */
 function SaleFields({
   onSale,
@@ -1029,17 +1061,9 @@ function SaleFields({
       </label>
       {onSale && (
         <>
-          <Input
-            type="number"
-            min={0}
-            step="0.01"
-            value={salePrice}
-            onChange={(e) => setSalePrice(e.target.value)}
-            placeholder="Sale price (£, inc. VAT)"
-            aria-label="Sale price (£, inc. VAT)"
-            readOnly={locked}
-            className={locked ? "bg-muted" : undefined}
-          />
+          <div className="grid grid-cols-2 gap-2">
+            <VatPriceFields label="Sale price" value={salePrice} onChange={setSalePrice} locked={locked} compact />
+          </div>
           <p className="text-xs font-normal text-muted-foreground">
             {salePrice.trim() !== "" && off > 0
               ? `Shop shows the price slashed with "${formatPercentOff(Number(normalPrice), Number(salePrice))}".`

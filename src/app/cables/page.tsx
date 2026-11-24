@@ -6,7 +6,7 @@ import { TrustBar } from "@/components/shared/trust-bar";
 import { CablesCatalog } from "@/components/cables/cables-catalog";
 import { HelpSection } from "@/components/shared/help-section";
 import { SiteFooter } from "@/components/shared/site-footer";
-import { PageHero } from "@/components/shared/page-hero";
+import { CablesDefaultHero, CablesHero } from "@/components/cables/cables-hero";
 import { getCableCatalog } from "@/lib/catalog/queries";
 
 export const revalidate = 3600;
@@ -23,12 +23,9 @@ export default async function CablesPage() {
       <SiteHeader />
       <TrustBar />
       <main className="flex-1">
-        <PageHero
-          align="left"
-          eyebrow="Trade Counter"
-          title="Cables"
-          subtitle="EV Ultra SWA and Tuff cables from Doncaster cables, meter tails, and complete install kits, used by our own engineers and stocked for the trade."
-        />
+        <Suspense fallback={<CablesDefaultHero />}>
+          <CablesHero />
+        </Suspense>
         <Suspense fallback={null}>
           <CablesCatalog products={products} />
         </Suspense>

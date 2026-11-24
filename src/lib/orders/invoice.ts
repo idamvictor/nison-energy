@@ -76,7 +76,9 @@ export function invoiceFor(order: OrderWithItems, paymentMethod: string): Invoic
       ].filter(Boolean);
   const lines = order.items.map((item) => ({
     description: item.name,
-    detail: lineDetail(item.options, item.unitPrice),
+    detail:
+      [item.sku ? `SKU: ${item.sku}` : null, lineDetail(item.options, item.unitPrice)].filter(Boolean).join(" · ") ||
+      null,
     quantity: item.quantity,
     unitPrice: item.unitPrice ?? 0,
     total: round((item.unitPrice ?? 0) * item.quantity),

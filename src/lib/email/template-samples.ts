@@ -57,6 +57,7 @@ export const sampleOrder: OrderEmailInput = {
       unitPrice: 1121.8,
       options: { installation: "standard", installFee: 499 },
       category: "residential",
+      sku: "HV3PROAASG050T2",
     },
   ],
   userId: "sample-user",
@@ -88,7 +89,7 @@ export const sampleProductsOrder: OrderEmailInput = {
   ...sampleOrder,
   userId: null,
   subtotal: 619.8,
-  items: [{ name: "Matt:e SP-R-SPD Single-phase PEN Protection Unit", quantity: 2, unitPrice: 309.9, category: "circuit-protectors" }],
+  items: [{ name: "Matt:e SP-R-SPD Single-phase PEN Protection Unit", quantity: 2, unitPrice: 309.9, category: "circuit-protectors", sku: "SP-R-SPD" }],
 };
 
 export type PreviewVariant = { id: string; label: string };

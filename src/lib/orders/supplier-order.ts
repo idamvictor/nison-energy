@@ -4,25 +4,20 @@ import "server-only";
 // word for word, filled in from an order. Staff get it by email on payment and
 // forward it to the supplier; the admin order page can generate it again.
 
-import { prisma } from "@/lib/db";
 import type { OrderWithItems } from "@/lib/orders/types";
+import { withSkus } from "@/lib/orders/skus";
 
 export type SupplierOrderLine = { name: string; sku: string; quantity: number };
 export type SupplierOrder = { subject: string; text: string; html: string };
 
 /** Product lines only — installation and other extras aren't supplier items. */
 export async function supplierOrderLines(order: OrderWithItems): Promise<SupplierOrderLine[]> {
-  const items = order.items.filter((item) => item.category !== "extra");
-  const products = await prisma.product.findMany({
-    where: { id: { in: items.map((item) => item.productId) } },
-    select: { id: true, sku: true },
-  });
-  const skuOf = new Map(products.map((p) => [p.id, p.sku?.trim() || ""]));
-  return items.map((item) => {
+  const { items } = await withSkus(order);
+  return items.filter((item) => item.category !== "extra").map((item) => {
     const cableLength = (item.options as { cableLength?: string } | null)?.cableLength;
     return {
       name: cableLength ? `${item.name} (${cableLength} cable)` : item.name,
-      sku: skuOf.get(item.productId) || "—",
+      sku: item.sku || "—",
       quantity: item.quantity,
     };
   });

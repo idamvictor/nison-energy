@@ -10,6 +10,7 @@ import { sendEmail } from "@/lib/email/client";
 import { getStaffEmails } from "@/lib/email/recipients";
 import { customerPaymentFailed, staffPaymentFailed } from "@/lib/email/templates";
 import { toOrderRecord } from "@/lib/orders/queries";
+import { withSkus } from "@/lib/orders/skus";
 import {
   discardExpiredSession,
   fulfilCheckoutSession,
@@ -136,9 +137,10 @@ async function markOrderFailed(session: Stripe.Checkout.Session) {
 
   const rawOrder = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!rawOrder) return;
-  const order = toOrderRecord(rawOrder);
+  const failed = toOrderRecord(rawOrder);
 
   after(async () => {
+    const order = await withSkus(failed);
     await sendEmail({ to: order.email, ...(await customerPaymentFailed(order)) });
     const staff = await getStaffEmails();
     await sendEmail({ to: staff, replyTo: order.email, ...staffPaymentFailed(order) });

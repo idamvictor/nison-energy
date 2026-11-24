@@ -8,6 +8,7 @@ import { getCurrentUser, requirePermission } from "@/lib/auth/session";
 import { createOrder, getOrder, toOrderRecord, validateContactDetails } from "@/lib/orders/queries";
 import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
 import { getStaffEmails } from "@/lib/email/recipients";
+import { withSkus } from "@/lib/orders/skus";
 import { priceCart, type PricedLine } from "@/lib/orders/pricing";
 import { deliveryLabelFor } from "@/lib/orders/delivery";
 import { checkUkPostcode } from "@/lib/postcode";
@@ -266,7 +267,7 @@ export async function updateOrderStatus(
     after(async () => {
       await sendEmail({
         to: order.email,
-        ...(await customerOrderStatusUpdate(order)),
+        ...(await customerOrderStatusUpdate(await withSkus(order))),
       });
     });
   }

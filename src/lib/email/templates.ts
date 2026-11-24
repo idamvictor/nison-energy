@@ -155,6 +155,8 @@ export type OrderItemEmailInput = {
   options?: unknown;
   /** Solar lines ship by pallet — changes the delivery line's name. */
   category?: string | null;
+  /** Product SKU, shown under the name (filled in by withSkus()). */
+  sku?: string | null;
 };
 
 export type OrderEmailInput = {
@@ -270,6 +272,8 @@ function itemsTable(items: OrderItemEmailInput[]): string {
         `<tr>
            <td style="padding:6px 0;border-bottom:1px solid #e6eef1">${esc(i.name)}${
              i.quantity > 1 ? ` &times;${i.quantity}` : ""
+           }${
+             i.sku ? `<br><span style="font-size:12px;color:${MUTED}">SKU: ${esc(i.sku)}</span>` : ""
            }${installDetail(i)}</td>
            <td align="right" style="padding:6px 0;border-bottom:1px solid #e6eef1;white-space:nowrap">${money(
              i.unitPrice == null ? null : i.unitPrice * i.quantity,

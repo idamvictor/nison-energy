@@ -40,6 +40,8 @@ export type OrderItemRecord = {
   unitPrice: number | null;
   quantity: number;
   options: unknown;
+  /** Product SKU — not stored on the line; filled in by withSkus() for receipts. */
+  sku?: string | null;
 };
 
 export type PaymentStatus = "Unpaid" | "Paid" | "Failed";

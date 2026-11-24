@@ -19,6 +19,7 @@ import type { OrderItemRecord, OrderLineInput, OrderWithItems } from "@/lib/orde
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { CACHE_TTL } from "@/lib/cache/config";
 import { priceCart, type PricedLine } from "@/lib/orders/pricing";
+import { withSkus } from "@/lib/orders/skus";
 
 export type {
   OrderStatus,
@@ -311,15 +312,16 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   });
 
   after(async () => {
+    const withSku = await withSkus(order);
     await sendEmail({
       to: order.email,
-      ...(await customerOrderConfirmation(order)),
+      ...(await customerOrderConfirmation(withSku)),
     });
     const staff = await getStaffEmails();
     await sendEmail({
       to: staff,
       replyTo: order.email,
-      ...staffOrderAlert(order),
+      ...staffOrderAlert(withSku),
     });
   });
 

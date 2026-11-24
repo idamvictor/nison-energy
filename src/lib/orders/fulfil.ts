@@ -20,6 +20,7 @@ import type { OrderWithItems } from "@/lib/orders/types";
 import { invoiceFor, paymentMethodLabel } from "@/lib/orders/invoice";
 import { buildOrderInvoicePdf } from "@/lib/pdf/order-invoice";
 import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
+import { withSkus } from "@/lib/orders/skus";
 
 type DraftDetails = ContactDetails & { termsAcceptedAt?: string };
 
@@ -77,7 +78,8 @@ function sendPaidNotices(order: OrderWithItems) {
  * invoice attached; staff get the new-order alert (with how it was paid).
  * A PDF failure never blocks the emails — the invoice is still in the body.
  */
-export async function sendPaidOrderEmails(order: OrderWithItems): Promise<void> {
+export async function sendPaidOrderEmails(paidOrder: OrderWithItems): Promise<void> {
+  const order = await withSkus(paidOrder);
   const invoice = invoiceFor(order, await paymentMethodLabel(order.stripePaymentIntentId));
   let attachments: { filename: string; content: Buffer; contentType: string }[] | undefined;
   try {
@@ -185,9 +187,10 @@ export async function markSessionFailed(session: Stripe.Checkout.Session): Promi
     data: { paymentStatus: "Failed" },
   });
   if (count === 0) return;
-  const order = await findOrder(session.id);
-  if (!order) return;
+  const failed = await findOrder(session.id);
+  if (!failed) return;
   after(async () => {
+    const order = await withSkus(failed);
     await sendEmail({ to: order.email, ...(await customerPaymentFailed(order)) });
     const staff = await getStaffEmails();
     await sendEmail({ to: staff, replyTo: order.email, ...staffPaymentFailed(order) });

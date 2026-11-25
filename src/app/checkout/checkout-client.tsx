@@ -30,6 +30,7 @@ import { AfterYouPay } from "@/components/checkout/after-you-pay";
 import { useCart, resolveCartItem, formatCartOptions } from "@/lib/cart/store";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
 import { cn } from "@/lib/utils";
 import { placeOrder, saveCheckoutDetails } from "@/lib/orders/actions";
 import { includesInstallation, installSplit } from "@/lib/orders/installation";
@@ -549,16 +550,19 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   );
 
   const summary = (
-    <OrderSummary
-      lines={lines}
-      installFees={installFees}
-      extras={selectedExtras}
-      totals={totals}
-      vat={vat}
-      postcodeValid={postcodeValid}
-      toFreeDelivery={toFreeDelivery}
-      hasQuoteOnlyItems={hasQuoteOnlyItems}
-    />
+    <>
+      <OrderSummary
+        lines={lines}
+        installFees={installFees}
+        extras={selectedExtras}
+        totals={totals}
+        vat={vat}
+        postcodeValid={postcodeValid}
+        toFreeDelivery={toFreeDelivery}
+        hasQuoteOnlyItems={hasQuoteOnlyItems}
+      />
+      <WhatsAppCta label="Need help with your order? Chat on WhatsApp" className="mt-5 bg-white" />
+    </>
   );
 
   return (

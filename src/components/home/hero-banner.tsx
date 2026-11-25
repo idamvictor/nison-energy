@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 
 import { jakarta, montserrat } from "@/components/shared/banner-fonts";
 import { cn } from "@/lib/utils";
+import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
 
 // Home page hero, built from the Figma frame "OCUNIO ENERGY" (node 87:75,
 // 1440×619). From lg up it is the artboard itself: every position and size
@@ -161,6 +162,13 @@ export function HeroBanner() {
         </h1>
 
         <OrangeButton href="/home-charging" label="Get Started" arrow={MEDIA.arrowLg} spec={BTN_HERO} unit={u} style={box(72, 326)} />
+        <WhatsAppCta
+          variant="link"
+          label="or chat with us on WhatsApp"
+          className="gap-[0.5em] whitespace-nowrap text-white decoration-white/60"
+          iconClassName="size-[1.5em] rounded-full bg-[#25D366] p-[0.28em]"
+          style={{ ...box(292, 342), ...text(16, 24) }}
+        />
 
         {/* Card 1 — Plug in Solar */}
         <div className="rounded-[10px] bg-white" style={{ ...box(74, 419, 423, 190), borderRadius: u(10) }} />
@@ -232,6 +240,12 @@ export function HeroBanner() {
             {headline}
           </p>
           <OrangeButton href="/home-charging" label="Get Started" arrow={MEDIA.arrowLg} spec={BTN_HERO} unit={px} style={{ marginTop: 8 }} />
+          <WhatsAppCta
+            variant="link"
+            label="or chat with us on WhatsApp"
+            className="self-start text-[15px] text-white decoration-white/60"
+            iconClassName="size-6 rounded-full bg-[#25D366] p-1"
+          />
         </div>
         <div className="relative aspect-[838/402] w-full">
           <Image

@@ -11,6 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
 import { QuantityStepper } from "@/components/shared/quantity-stepper";
 import { useCart, resolveCartItem, formatCartOptions } from "@/lib/cart/store";
 import { formatCurrency } from "@/lib/currency";
@@ -144,6 +145,7 @@ export function CartSheet() {
               >
                 View Cart
               </Button>
+              <WhatsAppCta label="Need help with your order? Chat on WhatsApp" />
             </div>
           </>
         )}

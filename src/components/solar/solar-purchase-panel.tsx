@@ -14,6 +14,8 @@ import { formatCurrency } from "@/lib/currency";
 import { saleOf } from "@/lib/catalog/sale";
 import { SaleBadge, WasPrice } from "@/components/shared/sale-price";
 import { InstalmentsMessage } from "@/components/shared/instalments-message";
+import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
+import { productMessage } from "@/lib/whatsapp";
 
 /** Plug-in solar kits: one fixed kit per product — no colour, length or installation choice. */
 export function SolarPurchasePanel({ product }: { product: SolarProduct }) {
@@ -102,6 +104,7 @@ export function SolarPurchasePanel({ product }: { product: SolarProduct }) {
         ]}
       />
       <InstalmentsMessage amount={total} className="mt-1" />
+      <WhatsAppCta message={productMessage(product.name)} label="Questions about this? Ask us on WhatsApp" className="mt-1" />
 
       <button
         type="button"

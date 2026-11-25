@@ -16,3 +16,18 @@ export function contextualMessage(pageTitle?: string): string {
     ? `Hi ${COMPANY.tradingName} 👋 I'm looking at "${page}" on your website and have a question:`
     : DEFAULT_WHATSAPP_MESSAGE;
 }
+
+/** Pre-filled message naming a product, for the "ask about this" buttons. */
+export function productMessage(name: string): string {
+  return `Hi ${COMPANY.tradingName} 👋 I have a question about "${name}":`;
+}
+
+/** Set once a visitor has opened WhatsApp from the site — quiets the floating button's nudges. */
+export const WHATSAPP_CLICKED_KEY = "ocunio-wa-clicked";
+
+export function rememberWhatsAppClick() {
+  try {
+    localStorage.setItem(WHATSAPP_CLICKED_KEY, "1");
+  } catch {}
+  window.dispatchEvent(new Event("ocunio-wa-click"));
+}

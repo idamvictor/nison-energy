@@ -110,7 +110,7 @@ export function CommercialPurchasePanel({
         {sale && (
           <div className="mt-2 flex items-center gap-2">
             <WasPrice amount={total + saleOff} className="text-base" />
-            <SaleBadge sale={sale} />
+            <SaleBadge sale={sale} inline />
           </div>
         )}
       </div>

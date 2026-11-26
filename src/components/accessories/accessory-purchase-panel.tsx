@@ -85,7 +85,7 @@ export function AccessoryPurchasePanel({
         {sale && (
           <div className="mt-2 flex items-center gap-2">
             <WasPrice amount={Math.round(((total + saleOff) / 1.2) * 100) / 100} className="text-base" />
-            <SaleBadge sale={sale} />
+            <SaleBadge sale={sale} inline />
           </div>
         )}
       </div>

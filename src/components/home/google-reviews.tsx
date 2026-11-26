@@ -1,0 +1,18 @@
+import Script from "next/script";
+
+/**
+ * Google reviews, via the Elfsight widget (content and styling are managed in
+ * the Elfsight dashboard — no redeploy needed to change them). Sits under the
+ * installation gallery, on the widget's own grey so it blends in.
+ */
+export function GoogleReviews() {
+  return (
+    // #F5F5F7 = the widget's header / review-card colour (set in Elfsight).
+    <section className="bg-[#F5F5F7]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="elfsight-app-f0399055-daf6-40f7-9057-5ec55cf411d8" data-elfsight-app-lazy />
+      </div>
+      <Script src="https://elfsightcdn.com/platform.js" strategy="lazyOnload" />
+    </section>
+  );
+}

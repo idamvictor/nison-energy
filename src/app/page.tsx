@@ -9,6 +9,7 @@ import { BudgetChargers } from "@/components/home/budget-chargers";
 import { InstallerPicks } from "@/components/home/installer-picks";
 import { LatestBlog } from "@/components/home/latest-blog";
 import { InstallationGallery } from "@/components/home/installation-gallery";
+import { GoogleReviews } from "@/components/home/google-reviews";
 import { AccreditationBadge } from "@/components/about/accreditation-badge";
 import { FaqSection } from "@/components/home/faq-section";
 import { HelpSection } from "@/components/shared/help-section";
@@ -38,6 +39,7 @@ export default function Home() {
         <BudgetChargers />
         <InstallerPicks />
         <InstallationGallery />
+        <GoogleReviews />
         <CategoryCards />
         <TrustedInstallers />
         <LatestBlog limit={3} />

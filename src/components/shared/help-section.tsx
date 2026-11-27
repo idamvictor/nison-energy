@@ -46,7 +46,7 @@ export function HelpSection() {
                 <WhatsAppIcon className="size-5" />
                 <span className="flex flex-col items-start leading-tight">
                   <span className="text-xs font-normal text-accent-foreground/85">Quick replies</span>
-                  <span className="font-heading font-semibold">Chat on WhatsApp</span>
+                  <span className="font-heading font-semibold">Chat with us on whatsapp</span>
                 </span>
               </Button>
 

@@ -87,7 +87,7 @@ export function WhatsAppButton() {
               Ocunio Energy team
             </span>
             <span className="text-foreground/75">{NUDGE_TEXT}</span>
-            <span className="mt-2 block font-semibold text-[#128C7E]">Chat on WhatsApp →</span>
+            <span className="mt-2 block font-semibold text-[#128C7E]">Chat with us on whatsapp →</span>
           </a>
           <button
             type="button"

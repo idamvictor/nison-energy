@@ -145,7 +145,7 @@ export function CartSheet() {
               >
                 View Cart
               </Button>
-              <WhatsAppCta label="Need help with your order? Chat on WhatsApp" />
+              <WhatsAppCta label="Need help with your order? Chat with us on whatsapp" />
             </div>
           </>
         )}

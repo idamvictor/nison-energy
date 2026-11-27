@@ -105,7 +105,7 @@ export function SiteFooter() {
               <span className="flex size-7 items-center justify-center rounded-full bg-[#25D366] text-white">
                 <WhatsAppIcon className="size-3.5" />
               </span>
-              Chat on WhatsApp
+              Chat with us on whatsapp
             </a>
             <div className="mt-5 flex items-center gap-3">
               {socialLinks.map(({ name, href, Icon }) => (

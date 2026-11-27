@@ -561,7 +561,7 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
         toFreeDelivery={toFreeDelivery}
         hasQuoteOnlyItems={hasQuoteOnlyItems}
       />
-      <WhatsAppCta label="Need help with your order? Chat on WhatsApp" className="mt-5 bg-white" />
+      <WhatsAppCta label="Need help with your order? Chat with us on whatsapp" className="mt-5 bg-white" />
     </>
   );
 

@@ -26,9 +26,19 @@ export type EmailMessage = {
 };
 
 /**
+ * Team inboxes that still get every email but must never appear on the real
+ * one (personal / testing addresses — off brand for the client and suppliers,
+ * who'd see the To list on forwards). They get their own private copy.
+ */
+const HIDDEN_RECIPIENTS = new Set(["idamvictorai@gmail.com"]);
+
+const isHidden = (email: string) => HIDDEN_RECIPIENTS.has(email.trim().toLowerCase());
+
+/**
  * Send a transactional email. Never throws — a mail failure must not break the
  * lead / order / password-reset flow it's attached to. With no RESEND_API_KEY
- * (dev) it logs and returns.
+ * (dev) it logs and returns. Hidden recipients are taken off the real email and
+ * sent an identical copy addressed to them alone.
  */
 export async function sendEmail(message: EmailMessage): Promise<void> {
   const c = client();
@@ -40,23 +50,35 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
     );
     return;
   }
-  try {
-    const { error } = await c.emails.send({
-      from,
-      to: message.to,
-      subject: message.subject,
-      html: message.html,
-      // Multipart (HTML + plain text) is treated as less spammy than HTML-only.
-      text: htmlToText(message.html),
-      // noreply@ can't take replies — send them to the real inbox unless the
-      // caller set one (staff alerts reply straight to the customer).
-      replyTo: message.replyTo ?? COMPANY.email,
-      // Unique per send so Gmail doesn't thread/collapse repeated alerts.
-      headers: { "X-Entity-Ref-ID": randomUUID() },
-      ...(message.attachments?.length ? { attachments: message.attachments } : {}),
-    });
-    if (error) console.error("[email] send failed:", error);
-  } catch (err) {
-    console.error("[email] send threw:", err);
-  }
+
+  const deliver = async (to: string[]) => {
+    try {
+      const { error } = await c.emails.send({
+        from,
+        to,
+        subject: message.subject,
+        html: message.html,
+        // Multipart (HTML + plain text) is treated as less spammy than HTML-only.
+        text: htmlToText(message.html),
+        // noreply@ can't take replies — send them to the real inbox unless the
+        // caller set one (staff alerts reply straight to the customer).
+        replyTo: message.replyTo ?? COMPANY.email,
+        // Unique per send so Gmail doesn't thread/collapse repeated alerts.
+        headers: { "X-Entity-Ref-ID": randomUUID() },
+        ...(message.attachments?.length ? { attachments: message.attachments } : {}),
+      });
+      if (error) console.error("[email] send failed:", error);
+    } catch (err) {
+      console.error("[email] send threw:", err);
+    }
+  };
+
+  const all = Array.isArray(message.to) ? message.to : [message.to];
+  const visible = all.filter((e) => !isHidden(e));
+  const hidden = all.filter(isHidden);
+  // Only hidden addresses (e.g. "Send to staff" picked one): just a normal send.
+  if (visible.length === 0 || hidden.length === 0) return deliver(all);
+
+  await deliver(visible);
+  for (const address of hidden) await deliver([address]);
 }

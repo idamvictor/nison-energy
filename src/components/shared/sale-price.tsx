@@ -15,11 +15,12 @@ export function BlackFridayBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center rounded-full bg-black px-2.5 py-1 text-xs font-extrabold tracking-wide text-white uppercase shadow-sm ring-1 ring-white/20",
+        "inline-flex w-fit items-center rounded-full bg-black px-2.5 py-1 text-xs font-extrabold tracking-wide text-white shadow-sm ring-1 ring-white/20",
         className,
       )}
     >
-      Black Friday
+      <span aria-hidden className="mr-1">⚡️</span>
+      Black Friday deal
     </span>
   );
 }

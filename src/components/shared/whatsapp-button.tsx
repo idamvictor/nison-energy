@@ -14,7 +14,7 @@ const HIDDEN_PREFIXES = ["/admin", "/sign-in", "/forgot-password", "/reset-passw
 const NO_NUDGE_PREFIXES = ["/checkout", "/cart"];
 
 const NUDGE_DELAY_MS = 2000;
-const NUDGE_TEXT = "Questions about installation or the OZEV grant? We reply in minutes.";
+const NUDGE_TEXT = "Need help with an order, EV charger installation, or the OZEV grant?";
 
 /** Builds the link at click time so the message names the current page. */
 function openWithPageMessage(e: React.MouseEvent<HTMLAnchorElement>) {

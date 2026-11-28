@@ -293,7 +293,7 @@ export function SiteHeader() {
               <Menu className="size-5" />
               <span className="sr-only">Open menu</span>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
+            <SheetContent side="right" className="w-72 overflow-y-auto overscroll-contain">
               <SheetHeader>
                 <SheetTitle>Ocunio Energy</SheetTitle>
               </SheetHeader>

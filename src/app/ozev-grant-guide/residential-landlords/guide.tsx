@@ -4,16 +4,32 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  CalendarDays,
   Check,
-  Download,
-  FileCheck2,
-  Video,
+  FileText,
+  Mail,
+  SquareCheckBig,
   X,
 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
 import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
+import {
+  ApplyButton,
+  Callout,
+  DocCard,
+  DocGrid,
+  DocListCard,
+  DownloadLink,
+  FeatureCard,
+  FeatureCards,
+  GuideStepCard,
+  InstallerDetails,
+  PortalSteps,
+  StepLabel,
+  StepNote,
+} from "@/components/grant-guide/guide-steps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -640,207 +656,108 @@ export default function ResidentialLandlordsGuide({
 
               {/* Step 2 */}
               <Reveal>
-                <Card className={cn("mb-5", cardClass)}>
-                  <CardContent>
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-[0_0_0_4px] shadow-accent/15">
-                        2
-                      </span>
-                      <p className="font-heading text-base font-semibold text-foreground">
-                        Submit Your Grant Application
-                      </p>
-                    </div>
+                <GuideStepCard n={2} title="Apply for Your Grant">
+                  <div className="flex flex-col gap-2.5">
+                    <StepLabel>Have these ready</StepLabel>
+                    <DocGrid>
+                      <DocCard title="Company or VAT number">
+                        Companies House registration number or VAT number
+                      </DocCard>
+                      <DocCard title="Your Ocunio quote">Itemised, showing £500 off per socket</DocCard>
+                    </DocGrid>
+                    <StepLabel>Plus, depending on the property</StepLabel>
+                    <DocGrid>
+                      <DocListCard
+                        title="Single rental house or flat"
+                        items={[
+                          { label: "Title deed", detail: "from the Land Registry" },
+                          { label: "Parking photo", detail: "of the driveway or tenant bay" },
+                        ]}
+                      />
+                      <DocListCard
+                        title="Block of flats"
+                        items={[
+                          {
+                            label: "Proof of authority",
+                            detail: "freehold title, or RTM / management company minutes covering the parking",
+                          },
+                          { label: "Parking layout", detail: "site plan or photos of the marked bays" },
+                        ]}
+                      />
+                    </DocGrid>
+                  </div>
 
-                    <p className="text-sm text-foreground/80">
-                      Before you apply, make sure you have these ready.
-                      Requirements differ slightly depending on whether this
-                      is a single rental property or a multi-unit block:
-                    </p>
+                  <Callout tone="warn" icon={<AlertTriangle />}>
+                    <strong>Not eligible</strong> if a chargepoint is already required at this property, for example by
+                    a new-build planning condition.
+                  </Callout>
 
-                    <div className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                      <div className="rounded-lg border border-border bg-secondary/40 p-4">
-                        <p className="mb-2 font-heading text-sm font-semibold text-primary-ink">
-                          Single Tenancy Rental
-                        </p>
-                        <ul className="flex flex-col gap-1.5">
-                          {[
-                            "Companies House Reg No or VAT No",
-                            "Land Registry Title Deed for the property",
-                            "Itemised quote from Ocunio (Nison Limited) showing the £500 grant deduction",
-                            "Clear photo of the private driveway or tenant parking bay",
-                          ].map((item) => (
-                            <li key={item} className="flex items-start gap-2 text-xs text-foreground/80">
-                              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="rounded-lg border border-border bg-secondary/40 p-4">
-                        <p className="mb-2 font-heading text-sm font-semibold text-primary-ink">
-                          Multi-Unit / Block of Flats
-                        </p>
-                        <ul className="flex flex-col gap-1.5">
-                          {[
-                            "Companies House Reg No or VAT No",
-                            "Freehold title, or RTM/management company minutes confirming authority over the parking areas",
-                            "Itemised quote from Ocunio (Nison Limited) showing all socket deductions (£500 per socket)",
-                            "Site layout diagram or photos of the marked tenant/communal bays",
-                          ].map((item) => (
-                            <li key={item} className="flex items-start gap-2 text-xs text-foreground/80">
-                              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
+                  <DownloadLink
+                    href="/documents/ozev-application-guide-residential-landlords.pdf"
+                    download="OZEV Application Guide - Residential Landlords.pdf"
+                    label="OZEV Application Guide"
+                    note="a quick walkthrough of the GOV.UK portal"
+                    kind="PDF"
+                  />
 
-                    <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/5 px-3.5 py-3 text-xs text-foreground/80">
-                      <span className="font-semibold text-accent">!</span>
-                      <p>
-                        This grant isn&apos;t available if installing a
-                        chargepoint here is a mandatory requirement — for
-                        example, a new-build planning condition.
-                      </p>
-                    </div>
+                  <div className="flex flex-col gap-2.5 border-t border-border pt-4.5">
+                    <StepLabel>What the GOV.UK portal asks for</StepLabel>
+                    <PortalSteps
+                      items={[
+                        {
+                          title: "Your organisation",
+                          detail: "company or VAT number, contact and company address",
+                        },
+                        {
+                          title: "Site & sockets",
+                          detail: "installation type, site address, number of sockets",
+                        },
+                        { title: "Your installer", detail: "enter these exactly:", extra: <InstallerDetails /> },
+                        { title: "Your documents", detail: "upload the items listed above" },
+                      ]}
+                    />
+                  </div>
 
-                    <p className="mt-4 text-sm text-foreground/80">
-                      Download our free OZEV Application Guide — a quick
-                      walkthrough of the Government portal so you know
-                      exactly what to expect before you start.
-                    </p>
-                    <a
-                      href="/documents/ozev-application-guide-residential-landlords.pdf"
-                      download="OZEV Grant Application Guide - Residential Landlords.pdf"
-                      className="mt-2 flex w-full items-center gap-2.5 rounded-lg border border-dashed border-border px-3.5 py-3 text-left text-sm text-primary-ink transition-colors hover:border-primary/40 hover:bg-primary/5"
-                    >
-                      <Download className="size-4 shrink-0" />
-                      <span className="flex-1 font-medium">OZEV Application Guide</span>
-                      <span className="text-xs text-muted-foreground">PDF</span>
-                    </a>
+                  <Callout tone="info" icon={<Mail />}>
+                    OZEV emails you and us once your application is approved. We can&apos;t book your installation
+                    before then.
+                  </Callout>
 
-                    <p className="mt-4 text-sm text-foreground/80">
-                      Once your documents are ready, here&apos;s what the
-                      GOV.UK Find a Grant portal will ask for:
-                    </p>
-                    <ul className="mt-2 flex flex-col gap-1.5">
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                        <span>
-                          <strong className="text-foreground">Section 1 — Organisation &amp; Identity:</strong>{" "}
-                          your Companies House Reg No or VAT No, plus your
-                          registered contact and company address
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                        <span>
-                          <strong className="text-foreground">Section 2 — Site &amp; Sockets:</strong>{" "}
-                          installation type, the full site address, and the
-                          total number of sockets you&apos;re applying for
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                        <span>
-                          <strong className="text-foreground">Section 3 — Installer Assignment:</strong>{" "}
-                          enter Ocunio&apos;s details — business name Nison
-                          Limited, OZEV Installer Number 13528, primary email
-                          nisonenergy@gmail.com, secondary email
-                          info@ocunioenergy.com
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                        <span>
-                          <strong className="text-foreground">Section 4 — Evidence Upload:</strong>{" "}
-                          the documents listed above
-                        </span>
-                      </li>
-                    </ul>
-
-                    <p className="mt-4 text-sm text-foreground/80">
-                      OZEV reviews your application and notifies you and
-                      Ocunio by email once approved. One thing to keep in
-                      mind: scheme rules mean we can&apos;t book your
-                      installation until your grant has been pre-approved.
-                    </p>
-
-                    <Button
-                      variant="cta"
-                      className="mt-4 gap-1.5"
-                      nativeButton={false}
-                      render={
-                        <a
-                          href="https://find-government-grants.service.gov.uk/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      }
-                    >
-                      Apply for Your Landlord Grant →
-                    </Button>
-                  </CardContent>
-                </Card>
+                  <ApplyButton href="https://find-government-grants.service.gov.uk/">
+                    Apply for Your Landlord Grant →
+                  </ApplyButton>
+                </GuideStepCard>
               </Reveal>
 
               {/* Step 3 */}
               <Reveal>
-                <Card className={cn("mb-5", cardClass)}>
-                  <CardContent>
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-[0_0_0_4px] shadow-accent/15">
-                        3
-                      </span>
-                      <p className="font-heading text-base font-semibold text-foreground">
-                        Once Your Authorisation Code is approved
-                      </p>
-                    </div>
-                    <p className="mb-3 text-sm text-foreground/80">The following activities will commence:</p>
-                    <ul className="flex flex-col gap-2">
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <Video className="mt-0.5 size-4 shrink-0 text-primary-ink" />
-                        <span>
-                          <span className="font-semibold text-foreground">Confirm Your Installation:</span> We’ll send
-                          you a link via the{" "}
-                          <a
-                            href={OPENQUOTE_SURVEY_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-primary-ink underline underline-offset-2"
-                          >
-                            OpenQuote system
-                          </a>{" "}
-                          to capture survey information and any additional site works required.
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <FileCheck2 className="mt-0.5 size-4 shrink-0 text-primary-ink" />
-                        <span>
-                          <span className="font-semibold text-foreground">Receive Your Final Quote:</span> We’ll
-                          confirm the installation costs, your approved OZEV grant amount and any additional costs
-                          payable by your business. Your approved grant amount will remain unchanged.
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2 text-sm text-foreground/80">
-                        <FileCheck2 className="mt-0.5 size-4 shrink-0 text-primary-ink" />
-                        <span>
-                          <span className="font-semibold text-foreground">Secure Your Installation:</span> We’ll issue
-                          an invoice to secure your installation slot(s).
-                        </span>
-                      </li>
-                    </ul>
-                  </CardContent>
-                </Card>
+                <GuideStepCard n={3} title="After Your Grant Is Approved">
+                  <FeatureCards>
+                    <FeatureCard icon={<SquareCheckBig />} title="Site survey">
+                      We send an{" "}
+                      <a
+                        href={OPENQUOTE_SURVEY_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-primary-ink underline underline-offset-2"
+                      >
+                        OpenQuote
+                      </a>{" "}
+                      link so you can tell us about your property and any extra work.
+                    </FeatureCard>
+                    <FeatureCard icon={<FileText />} title="Final quote">
+                      We confirm your installation cost and approved grant. The grant won&apos;t change.
+                    </FeatureCard>
+                    <FeatureCard icon={<CalendarDays />} title="Book your slot">
+                      We invoice you to secure your installation date.
+                    </FeatureCard>
+                  </FeatureCards>
+                  <StepNote>
+                    Timings are a guide. You can claim up to 200 sockets a year across your portfolio, and larger
+                    applications take longer, so apply for each property or block early.
+                  </StepNote>
+                </GuideStepCard>
               </Reveal>
-
-              <p className="mt-6 text-xs text-muted-foreground italic">
-                Timescales are a guide only. Since this scheme covers up to
-                200 sockets a year across a whole portfolio, larger
-                applications may take longer to process — apply for each
-                property or block as early as you can.
-              </p>
             </div>
           )}
         </div>

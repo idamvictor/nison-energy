@@ -5,14 +5,30 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Check,
-  Download,
-  ExternalLink,
+  Clock,
+  FileText,
+  House,
+  PoundSterling,
+  SquareCheckBig,
   X,
+  Zap,
 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
 import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
+import {
+  ApplyButton,
+  Callout,
+  DocCard,
+  DocGrid,
+  DownloadLink,
+  FeatureCard,
+  FeatureCards,
+  GuideStepCard,
+  StepLabel,
+  StepNote,
+} from "@/components/grant-guide/guide-steps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -573,134 +589,79 @@ export default function WorkplaceChargingSchemeGuide({
 
               {/* Step 2 */}
               <Reveal>
-                <Card className={cn("mb-5", cardClass)}>
-                  <CardContent>
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-[0_0_0_4px] shadow-accent/15">
-                        2
-                      </span>
-                      <p className="font-heading text-base font-semibold text-foreground">
-                        Apply for Your Voucher
-                      </p>
-                    </div>
+                <GuideStepCard n={2} title="Apply for Your Voucher">
+                  <div className="flex flex-col gap-2.5">
+                    <StepLabel>Have these ready</StepLabel>
+                    <DocGrid>
+                      <DocCard title="Site survey quote">Your dated quote from Step 1</DocCard>
+                      <DocCard title="Business evidence">Company number, VAT number or business rates bill</DocCard>
+                      <DocCard title="Landlord consent" tag="if you don't own the site">
+                        Written permission from your landlord
+                      </DocCard>
+                      <DocCard title="Off-street parking">Dedicated, on your premises, for staff or fleet use</DocCard>
+                    </DocGrid>
+                    <StepNote>Charities, NHS surgeries and schools can provide equivalent evidence.</StepNote>
+                  </div>
 
-                    <p className="text-sm text-foreground/80">
-                      Before you apply, make sure you have these ready:
-                    </p>
-                    <ul className="mt-2 flex flex-col gap-1.5">
-                      {[
-                        "Your dated site survey quote from Step 1",
-                        "A company registration number, VAT number, or business rates bill (or equivalent evidence for charities, NHS surgeries and schools)",
-                        "Written landlord consent, if you don't own the property",
-                        "Confirmation of dedicated off-street parking, clearly associated with your premises and designated for staff or fleet use",
-                      ].map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-foreground/80">
-                          <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                  <Callout tone="warn" icon={<AlertTriangle />}>
+                    <strong>Not eligible</strong> if a chargepoint is already required at this site, for example by
+                    Part S building regulations or a planning condition.
+                  </Callout>
 
-                    <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/5 px-3.5 py-3 text-xs text-foreground/80">
-                      <span className="font-semibold text-accent">!</span>
+                  <Callout tone="info" icon={<House />}>
+                    <strong>Working from home?</strong> You can apply if your home is registered as a place of
+                    business and you fit an eligible dual-use chargepoint.
+                  </Callout>
+
+                  <DownloadLink
+                    href="/documents/ozev-application-guide-workplace.pdf"
+                    download="OZEV Application Guide - Workplace Charging Scheme.pdf"
+                    label="OZEV Application Guide"
+                    note="a quick walkthrough of the GOV.UK portal"
+                    kind="PDF"
+                  />
+
+                  <div className="flex flex-col gap-2.5 border-t border-border pt-4.5">
+                    <div className="flex items-center gap-2 text-[13px] text-foreground/75">
+                      <Clock className="size-4 shrink-0 text-accent-strong" />
                       <p>
-                        This grant isn&apos;t available if installing a
-                        chargepoint here is a mandatory requirement — for
-                        example, under Part S building regulations or a
-                        planning condition.
+                        Your voucher is normally issued within{" "}
+                        <strong className="font-semibold text-foreground">5 working days</strong>.
                       </p>
                     </div>
-                    <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/5 px-3.5 py-3 text-xs text-foreground/80">
-                      <span className="font-semibold text-accent">!</span>
-                      <p>
-                        Home workers can also apply, provided your address
-                        is registered as a place of business and you
-                        install an eligible dual-use (residential/commercial)
-                        chargepoint.
-                      </p>
-                    </div>
-
-                    <p className="mt-4 text-sm text-foreground/80">
-                      Download our free OZEV Application Guide — a quick
-                      walkthrough of the Government portal so you know
-                      exactly what to expect before you start.
-                    </p>
-                    <a
-                      href="/documents/ozev-application-guide-workplace.pdf"
-                      download="OZEV Grant Application Guide - Workplace Charging Scheme.pdf"
-                      className="mt-2 flex w-full items-center gap-2.5 rounded-lg border border-dashed border-border px-3.5 py-3 text-left text-sm text-primary-ink transition-colors hover:border-primary/40 hover:bg-primary/5"
-                    >
-                      <Download className="size-4 shrink-0" />
-                      <span className="flex-1 font-medium">OZEV Application Guide</span>
-                      <span className="text-xs text-muted-foreground">PDF</span>
-                    </a>
-
-                    <p className="mt-4 text-sm text-foreground/80">
-                      Once you have your documents ready, apply online —
-                      approval and your voucher are normally issued within
-                      5 working days.
-                    </p>
-
-                    <Button
-                      variant="cta"
-                      className="mt-4 gap-1.5"
-                      nativeButton={false}
-                      render={
-                        <a
-                          href="https://apply-workplace-chargepoint-grant.service.gov.uk"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      }
-                    >
-                      Apply for Your Workplace Voucher
-                      <ExternalLink className="size-4" />
-                    </Button>
-                  </CardContent>
-                </Card>
+                    <ApplyButton href="https://apply-workplace-chargepoint-grant.service.gov.uk">
+                      Apply for Your Workplace Voucher →
+                    </ApplyButton>
+                  </div>
+                </GuideStepCard>
               </Reveal>
 
               {/* Step 3 */}
               <Reveal>
-                <Card className={cn("mb-5", cardClass)}>
-                  <CardContent>
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground shadow-[0_0_0_4px] shadow-accent/15">
-                        3
-                      </span>
-                      <p className="font-heading text-base font-semibold text-foreground">
-                        We Claim Your Grant
-                      </p>
-                    </div>
-                    <p className="text-sm text-foreground/80">
-                      Once installation is complete, Ocunio claims the
-                      voucher value on your behalf and deducts it directly
-                      from your invoice, so there&apos;s nothing to settle
-                      upfront on the grant-covered portion.
-                    </p>
+                <GuideStepCard n={3} title="We Claim Your Grant">
+                  <FeatureCards>
+                    <FeatureCard icon={<Zap />} title="We install">
+                      Your chargepoints are fitted and commissioned.
+                    </FeatureCard>
+                    <FeatureCard icon={<SquareCheckBig />} title="We claim the voucher">
+                      We claim it from OZEV on your behalf.
+                    </FeatureCard>
+                    <FeatureCard icon={<FileText />} title="Lower invoice">
+                      The grant comes off your invoice. Nothing to pay upfront on that part.
+                    </FeatureCard>
+                  </FeatureCards>
 
-                    <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/5 px-3.5 py-3 text-xs text-foreground/80">
-                      <span className="font-semibold text-accent">!</span>
-                      <p>
-                        Tax benefit: employees using workplace EV charging
-                        aren&apos;t taxed on the electricity provided, and
-                        your business can claim 100% of the installation
-                        cost as a capital allowance in the year of
-                        installation — some expenditure may qualify for
-                        further enhanced deductions. Combined with the WCS
-                        grant, this can substantially reduce your net cost.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                  <Callout tone="info" icon={<PoundSterling />}>
+                    <strong>Tax benefits too.</strong> Staff aren&apos;t taxed on workplace charging, and you can claim
+                    100% of installation costs as a capital allowance in the year you install.
+                  </Callout>
+
+                  <StepNote>
+                    Timings are a guide. Each application covers up to 40 sockets, so larger sites may need several
+                    surveys. Get in touch early if you&apos;re planning more than one installation.
+                  </StepNote>
+                </GuideStepCard>
               </Reveal>
-
-              <p className="mt-6 text-xs text-muted-foreground italic">
-                Timescales are a guide only. Since this scheme covers up to
-                40 sockets per applicant, larger sites may need multiple
-                site surveys — get in touch early if you&apos;re planning
-                several installations.
-              </p>
             </div>
           )}
         </div>

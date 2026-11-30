@@ -24,7 +24,7 @@ export async function ProductGrid({
     : await getResidentialCatalog();
 
   return (
-    <section id="chargers" className="bg-background">
+    <section id="chargers" className="scroll-mt-20 bg-background">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">

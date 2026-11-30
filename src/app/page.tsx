@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
-import { HeroBanner } from "@/components/home/hero-banner";
+// Previous Figma hero — kept for reference.
+// import { HeroBanner } from "@/components/home/hero-banner";
+import { HomeHero } from "@/components/home/home-hero";
 import { CategoryCards } from "@/components/home/category-cards";
 import { TrustedInstallers } from "@/components/home/trusted-installers";
 import { ProductGrid } from "@/components/home/product-grid";
@@ -26,9 +27,10 @@ export default function Home() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
-        <HeroBanner />
+        {/* Previous Figma hero — kept for reference. */}
+        {/* <HeroBanner /> */}
+        <HomeHero />
         <ProductGrid
           featured
           viewAllHref="/home-charging"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ACCREDITATION_BADGES } from "@/components/about/accreditation-badge";
 import logoMark from "@/app/icon.png";
 
 const BUTTON_SIZE = "h-14 rounded-xl px-8 text-base font-bold sm:text-lg";
@@ -25,7 +26,7 @@ export function HomeHero() {
         aria-hidden
         priority
         sizes="(min-width: 1024px) 560px, 320px"
-        className="pointer-events-none absolute top-1/2 left-1/2 w-80 max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.06] grayscale select-none lg:right-[-6rem] lg:left-auto lg:w-140 lg:translate-x-0"
+        className="pointer-events-none absolute top-1/2 left-1/2 w-80 max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.06] grayscale select-none lg:-right-24 lg:left-auto lg:w-140 lg:translate-x-0"
       />
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-4 py-12 text-center sm:px-6 sm:py-16 lg:py-20">
@@ -45,7 +46,7 @@ export function HomeHero() {
             OZEV Approved Installer
           </span>
           <span aria-hidden className="text-border">•</span>
-          <span>NICEIC Accredited</span>
+          <span>Pay in 3 with Klarna/PayPal</span>
         </div>
 
         <h1 className="font-heading mt-6 text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-7xl">
@@ -83,6 +84,29 @@ export function HomeHero() {
             Shop EV Ultra Kits &amp; Circuit Protection →
           </Link>
         </p>
+
+        {/* Accreditation logos, small (same images as the section at the bottom). */}
+        <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            {ACCREDITATION_BADGES.map((badge) => (
+              <div
+                key={badge.src}
+                className="flex h-12 items-center rounded-lg border border-border bg-white px-3 shadow-sm sm:h-14"
+              >
+                <Image
+                  src={badge.src}
+                  alt={badge.alt}
+                  width={badge.width}
+                  height={badge.height}
+                  className="h-8 w-auto object-contain sm:h-10"
+                />
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            OZEV approved EV charger installations carried out by certified installers.
+          </p>
+        </div>
       </div>
     </section>
   );

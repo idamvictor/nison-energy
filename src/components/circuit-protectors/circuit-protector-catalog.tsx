@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 
 import { CircuitProtectorCard } from "@/components/circuit-protectors/circuit-protector-card";
+import { TradeCounterTabs } from "@/components/cables/trade-counter-tabs";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -168,6 +169,9 @@ export function CircuitProtectorCatalog({ products }: { products: CircuitProtect
   return (
     <section className="bg-background">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-8">
+          <TradeCounterTabs active="circuit-protection" />
+        </div>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
           {groups.length > 0 && (
             <aside className="hidden w-64 shrink-0 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">

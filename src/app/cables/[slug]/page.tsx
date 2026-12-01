@@ -143,7 +143,7 @@ export default async function CableDetailPage({ params }: { params: Promise<{ sl
             </Link>
             <ChevronRight className="size-3.5" />
             <Link href="/cables" className="hover:text-foreground">
-              Cables
+              Trade Counter
             </Link>
             <ChevronRight className="size-3.5" />
             <Link href={`/cables?type=${cableTypeSlug[product.type]}`} className="hover:text-foreground">

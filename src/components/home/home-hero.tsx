@@ -78,7 +78,7 @@ export function HomeHero() {
         <p className="mt-6 text-sm text-muted-foreground">
           Are you an electrician or trade buyer?{" "}
           <Link
-            href="/cables?type=ev-ultra-install-kit"
+            href="/cables"
             className="font-semibold whitespace-nowrap text-primary-ink underline decoration-primary-ink/40 underline-offset-4 hover:decoration-primary-ink"
           >
             Shop EV Ultra Kits &amp; Circuit Protection →

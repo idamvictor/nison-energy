@@ -7,17 +7,18 @@ import { CablesCatalog } from "@/components/cables/cables-catalog";
 import { HelpSection } from "@/components/shared/help-section";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { CablesDefaultHero, CablesHero } from "@/components/cables/cables-hero";
-import { getCableCatalog } from "@/lib/catalog/queries";
+import { getCableCatalog, getCircuitProtectorCatalog } from "@/lib/catalog/queries";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Cables | Ocunio Energy",
-  description: "Pre-cut meter tail packs and EV Ultra installation kits for EV charger installations.",
+  title: "Trade Counter | Ocunio Energy",
+  description:
+    "Trade Counter for EV charger installers: EV Ultra cables, meter tails, install kits, cable management and circuit protection.",
 };
 
 export default async function CablesPage() {
-  const products = await getCableCatalog();
+  const [products, circuitProtectors] = await Promise.all([getCableCatalog(), getCircuitProtectorCatalog()]);
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
@@ -27,7 +28,7 @@ export default async function CablesPage() {
           <CablesHero />
         </Suspense>
         <Suspense fallback={null}>
-          <CablesCatalog products={products} />
+          <CablesCatalog products={products} circuitProtectors={circuitProtectors} />
         </Suspense>
         <HelpSection />
       </main>

@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import type { CableProduct, CableType } from "@/lib/catalog/types";
+import type { CableProduct, CableType, CircuitProtectorProduct } from "@/lib/catalog/types";
 import { cableTypes, cableTypeSlug } from "@/lib/catalog/types";
 import { useSortParam } from "@/components/shared/filter-group";
 import { CableCard } from "@/components/cables/cable-card";
-import { cn } from "@/lib/utils";
+import { CircuitProtectorCard } from "@/components/circuit-protectors/circuit-protector-card";
+import { TradeCounterTabs } from "@/components/cables/trade-counter-tabs";
 
 const sortOptions = [
   { value: "featured", label: "Featured" },
@@ -17,10 +18,33 @@ const sortOptions = [
 
 type SortValue = (typeof sortOptions)[number]["value"];
 
-const cheapest = (group: CableProduct[]) => Math.min(...group.map((p) => p.price));
+/** One product family on the grid (a card), cable or circuit protection. */
+type Entry = { key: string; price: number; card: ReactNode };
 
-/** /cables: All · Meter Tails · EV Ultra Install Kit (the ?type= menu links), one card per family. */
-export function CablesCatalog({ products }: { products: CableProduct[] }) {
+/** Groups products sharing a variantGroup (one card per family). */
+function families<T extends { id: string; variantGroup?: string | null }>(products: T[]): T[][] {
+  const byFamily = new Map<string, T[]>();
+  for (const p of products) {
+    const key = p.variantGroup || p.id;
+    byFamily.set(key, [...(byFamily.get(key) ?? []), p]);
+  }
+  return [...byFamily.values()];
+}
+
+const cheapest = (group: { price: number }[]) => Math.min(...group.map((p) => p.price));
+
+/**
+ * /cables — the Trade Counter. All shows every cable family plus Circuit
+ * Protection; the cable tabs (?type=) narrow to one type; the Circuit
+ * Protection tab opens its own page (it has filters).
+ */
+export function CablesCatalog({
+  products,
+  circuitProtectors = [],
+}: {
+  products: CableProduct[];
+  circuitProtectors?: CircuitProtectorProduct[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -36,54 +60,34 @@ export function CablesCatalog({ products }: { products: CableProduct[] }) {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  // Meter tail packs sharing a variantGroup show as one card.
-  const groups = useMemo(() => {
-    const byFamily = new Map<string, CableProduct[]>();
-    for (const p of products) {
-      if (activeType && p.type !== activeType) continue;
-      const key = p.variantGroup || p.id;
-      byFamily.set(key, [...(byFamily.get(key) ?? []), p]);
-    }
-    const list = [...byFamily.values()];
-    if (sort === "price-asc") list.sort((a, b) => cheapest(a) - cheapest(b));
-    if (sort === "price-desc") list.sort((a, b) => cheapest(b) - cheapest(a));
+  const entries = useMemo(() => {
+    const cables: Entry[] = families(products.filter((p) => !activeType || p.type === activeType)).map((group) => ({
+      key: group[0].variantGroup || group[0].id,
+      price: cheapest(group),
+      card: <CableCard variants={group} />,
+    }));
+    // All also lists Circuit Protection (after the cables in Featured order).
+    const circuits: Entry[] = activeType
+      ? []
+      : families(circuitProtectors).map((group) => ({
+          key: `cp-${group[0].variantGroup || group[0].id}`,
+          price: cheapest(group),
+          card: <CircuitProtectorCard variants={group} />,
+        }));
+    const list = [...cables, ...circuits];
+    if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
     return list;
-  }, [products, activeType, sort]);
-
-  const tabs: { label: string; type: CableType | null }[] = [
-    { label: "All", type: null },
-    ...cableTypes.map((type) => ({ label: type, type })),
-  ];
+  }, [products, circuitProtectors, activeType, sort]);
 
   return (
     <section className="bg-background">
       <div id="catalog-results" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div role="tablist" aria-label="Cable type" className="flex flex-wrap gap-2">
-            {tabs.map(({ label, type }) => {
-              const active = type === activeType;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setType(type)}
-                  className={cn(
-                    "h-9 rounded-full px-4 text-sm font-medium ring-1 transition-colors",
-                    active
-                      ? "bg-foreground text-background ring-foreground"
-                      : "bg-background text-foreground/75 ring-border hover:bg-secondary",
-                  )}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <TradeCounterTabs active={activeType ?? "all"} onSelectType={setType} />
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <p className="text-sm text-muted-foreground">
-              {groups.length} {groups.length === 1 ? "product" : "products"}
+            <p className="text-sm whitespace-nowrap text-muted-foreground">
+              {entries.length} {entries.length === 1 ? "product" : "products"}
             </p>
             <select
               value={sort}
@@ -100,14 +104,16 @@ export function CablesCatalog({ products }: { products: CableProduct[] }) {
           </div>
         </div>
 
-        {groups.length > 0 ? (
+        {entries.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {groups.map((group) => (
-              <CableCard key={group[0].variantGroup || group[0].id} variants={group} />
+            {entries.map((entry) => (
+              <div key={entry.key} className="contents">
+                {entry.card}
+              </div>
             ))}
           </div>
         ) : (
-          <p className="py-16 text-center text-muted-foreground">New cable products are coming soon.</p>
+          <p className="py-16 text-center text-muted-foreground">New products are coming soon.</p>
         )}
       </div>
     </section>

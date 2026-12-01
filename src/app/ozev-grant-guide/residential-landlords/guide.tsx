@@ -57,7 +57,6 @@ import { EligibilityPrompt } from "@/components/grant-guide/eligibility-prompt";
 import { generateLandlordQuotePdf } from "@/lib/pdf/landlord-quote";
 import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
-import { OPENQUOTE_SURVEY_URL } from "@/lib/content/openquote";
 
 type Answers = { installType: string | null; parking: string | null; registered: string | null };
 
@@ -339,7 +338,7 @@ export default function ResidentialLandlordsGuide({
               <Reveal>
                 <h2 className="mb-5 font-heading text-lg font-semibold text-foreground">
                   <span className="mr-2 text-accent">02</span>
-                  Your Step-by-Step Guide
+                  Grant Application Steps
                 </h2>
               </Reveal>
 
@@ -356,15 +355,7 @@ export default function ResidentialLandlordsGuide({
                       </p>
                     </div>
                     <p className="text-sm text-foreground/80">
-                      Complete the form below with your business, site, and itemised costs, or start with a{" "}
-                      <a
-                        href={OPENQUOTE_SURVEY_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-primary-ink underline underline-offset-2"
-                      >
-                        free online home survey via OpenQuote
-                      </a>{" "}
+                      Complete the form below with your business, site, and itemised costs
                       before generating your OZEV-compliant Residential Landlord grant quote.
                     </p>
 
@@ -714,16 +705,7 @@ export default function ResidentialLandlordsGuide({
                 <GuideStepCard n={3} title="After Your Grant Is Approved">
                   <FeatureCards>
                     <FeatureCard icon={<SquareCheckBig />} title="Site survey">
-                      We send an{" "}
-                      <a
-                        href={OPENQUOTE_SURVEY_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-primary-ink underline underline-offset-2"
-                      >
-                        OpenQuote
-                      </a>{" "}
-                      link so you can tell us about your property and any extra work.
+                      We send a virtual survey link so you can tell us about your property and any extra work.
                     </FeatureCard>
                     <FeatureCard icon={<FileText />} title="Final quote">
                       We confirm your installation cost and approved grant. The grant won&apos;t change.

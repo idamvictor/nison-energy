@@ -3,7 +3,6 @@ import { whatsappUrl } from "@/lib/whatsapp";
 import { SITE_URL } from "@/lib/site";
 import { formatCurrency } from "@/lib/currency";
 import { includesInstallation, installSplit } from "@/lib/orders/installation";
-import { OPENQUOTE_SURVEY_URL } from "@/lib/content/openquote";
 import { deliveryLabelFor, needsPallet } from "@/lib/orders/delivery";
 import type { TemplateCopy } from "@/lib/email/template-registry";
 
@@ -74,10 +73,6 @@ function emailLayout(opts: {
 
 function row(html: string): string {
   return `<tr><td style="padding:4px 0">${html}</td></tr>`;
-}
-
-function link(href: string, label: string): string {
-  return `<a href="${href}" style="color:${CYAN};font-weight:600">${esc(label)}</a>`;
 }
 
 /** Highlighted "next step" panel inside an email body. */
@@ -311,8 +306,7 @@ function ordersCta(order: OrderEmailInput, c: TemplateCopy, v: Vars): { label: s
 function surveyCallout(c: TemplateCopy, v: Vars): string {
   return callout(
     `<strong style="color:${INK}">${esc(plain(c.surveyTitle, v))}</strong><br>
-     ${rich(c.surveyBody, v)}<br>
-     ${link(OPENQUOTE_SURVEY_URL, plain(c.surveyLink, v))}`,
+     ${rich(c.surveyBody, v)}`,
   );
 }
 
@@ -394,7 +388,6 @@ export async function customerInvoiceEmail(
     firstName: order.firstName,
     orderReference: order.reference,
     invoiceNumber: invoice.number,
-    surveyUrl: OPENQUOTE_SURVEY_URL,
   };
   const needsSurvey = includesInstallation(order.items);
   const fee = order.deliveryFee ?? 0;
@@ -477,8 +470,7 @@ export function staffOrderAlert(order: OrderEmailInput, opts?: { paymentMethod?:
         row(`<strong>Delivery &amp; installation address</strong><br>${esc(fullAddress(order))}`),
         includesInstallation(order.items)
           ? row(
-              `Includes installation — the customer has been asked to complete the virtual survey:
-               ${link(OPENQUOTE_SURVEY_URL, "OpenQuote survey link")}`,
+              "Includes installation — send the customer a virtual survey link.",
             )
           : "",
       ].join(""),

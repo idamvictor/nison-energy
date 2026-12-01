@@ -283,7 +283,7 @@ export default function WorkplaceChargingSchemeGuide({
               <Reveal>
                 <h2 className="mb-5 font-heading text-lg font-semibold text-foreground">
                   <span className="mr-2 text-accent">02</span>
-                  Your Step-by-Step Guide
+                  Grant Application Steps
                 </h2>
               </Reveal>
 

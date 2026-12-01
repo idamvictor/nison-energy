@@ -191,9 +191,8 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       para(
         "surveyBody",
         "Survey callout text",
-        "It takes about 5 minutes — a few photos and questions about where your charger is going. Our team reviews it before booking your installation.",
+        "We'll send you a virtual survey link — it takes about 5 minutes: a few photos and questions about where your charger is going. Our team reviews it before booking your installation.",
       ),
-      { id: "surveyLink", label: "Survey link text", default: "Start your survey →", plain: true },
       ...orderButtons,
     ],
   },
@@ -206,7 +205,6 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       P("firstName", "Customer's first name"),
       P("orderReference", "Order reference"),
       P("invoiceNumber", "Invoice number"),
-      P("surveyUrl", "Open Quote virtual survey link"),
     ],
     automatic: [
       "Invoice box (number, date, payment method)",
@@ -231,7 +229,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       para(
         "install2Body",
         "With installation — step 2",
-        "Use [Open Quote]({surveyUrl}), a virtual survey tool, to begin your home survey. Our engineer will review your submissions and confirm the best position for your charger and check whether any extra work is needed, so there are no surprises on the day.",
+        "We'll send you a virtual survey link to begin your home survey. Our engineer will review your submissions and confirm the best position for your charger and check whether any extra work is needed, so there are no surprises on the day.",
       ),
       { id: "install3Title", label: "With installation — step 3 title", default: "3. Installation day", plain: true },
       para(

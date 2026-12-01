@@ -10,7 +10,7 @@ export function GoogleReviews() {
     // #F5F5F7 = the widget's header / review-card colour (set in Elfsight).
     <section className="bg-[#F5F5F7]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <div className="elfsight-app-f0399055-daf6-40f7-9057-5ec55cf411d8" data-elfsight-app-lazy />
+        <div className="elfsight-app-b3b3cef8-f982-4377-87ec-c239733bf938" data-elfsight-app-lazy />
       </div>
       <Script src="https://elfsightcdn.com/platform.js" strategy="lazyOnload" />
     </section>

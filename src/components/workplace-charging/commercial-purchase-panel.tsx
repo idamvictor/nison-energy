@@ -18,6 +18,7 @@ import { saleOf } from "@/lib/catalog/sale";
 import { InstallFee, SaleBadge, WasPrice } from "@/components/shared/sale-price";
 import { InstalmentsMessage } from "@/components/shared/instalments-message";
 import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
+import { InstallationIncludedLink } from "@/components/shared/installation-included";
 import { productMessage } from "@/lib/whatsapp";
 
 const selectClass =
@@ -225,6 +226,7 @@ export function CommercialPurchasePanel({
                 Select an installation option to continue.
               </p>
             ))}
+          <InstallationIncludedLink />
         </div>
 
       </div>

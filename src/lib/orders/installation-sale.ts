@@ -6,9 +6,9 @@ import { formatCurrency } from "@/lib/currency";
  * The fee actually charged is each product's `installFee` (set by
  * scripts/installation-sale.ts). Set to null when the sale ends.
  */
-export const INSTALL_WAS_PRICE: number | null = 540;
+export const INSTALL_WAS_PRICE: number | null = null;
 
-/** The sale's installation price, inc VAT — for the trust-bar advert. */
+/** Standard installation price, inc VAT — advertised in the trust bar. */
 export const INSTALL_SALE_PRICE = 499;
 
 /** The "was" price to show next to `fee`, or null when it isn't discounted. */

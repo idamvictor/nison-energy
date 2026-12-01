@@ -303,16 +303,6 @@ export default function ResidentialLandlordsGuide({
                         property isn&apos;t eligible for the landlord grant.
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-3">
-                      <Button
-                        variant="cta"
-                        className="gap-1.5"
-                        nativeButton={false}
-                        render={<Link href="/checkout" />}
-                      >
-                        Return to checkout to continue shopping →
-                      </Button>
-                    </div>
                   </>
                 )}
 
@@ -326,16 +316,6 @@ export default function ResidentialLandlordsGuide({
                         verify your entity. Get that in place first, then
                         come back to apply.
                       </p>
-                    </div>
-                    <div className="flex flex-wrap gap-3">
-                      <Button
-                        variant="cta"
-                        className="gap-1.5"
-                        nativeButton={false}
-                        render={<Link href="/checkout" />}
-                      >
-                        Return to checkout to continue shopping →
-                      </Button>
                     </div>
                   </>
                 )}

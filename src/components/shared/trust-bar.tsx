@@ -24,7 +24,7 @@ const items: { key: string; icon: typeof Truck; label: ReactNode; highlight?: bo
           </>
         ),
       }
-    : { key: "installation", icon: Wrench, label: "Certified charger installation" },
+    : { key: "installation", icon: Wrench, label: `Installation ${wholePounds(INSTALL_SALE_PRICE)}` },
 ];
 
 export function TrustBar() {

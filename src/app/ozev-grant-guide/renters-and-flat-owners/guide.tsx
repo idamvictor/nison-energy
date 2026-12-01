@@ -58,7 +58,7 @@ const questions: { key: keyof Answers; label: string; options: { label: string; 
     key: "property",
     label: "Property status",
     options: [
-      { label: "Own a flat", value: "own-flat" },
+      { label: "Own or rent a flat", value: "own-flat" },
       { label: "Own a house", value: "own-house" },
       { label: "Renting", value: "rent" },
     ],
@@ -240,16 +240,6 @@ export default function RentersFlatOwnersGuide({
                         qualify. Professional installation is still available
                         without the grant.
                       </p>
-                    </div>
-                    <div className="flex flex-wrap gap-3">
-                      <Button
-                        variant="cta"
-                        className="gap-1.5"
-                        nativeButton={false}
-                        render={<Link href="/checkout" />}
-                      >
-                        Return to the checkout to continue shopping →
-                      </Button>
                     </div>
                   </>
                 )}

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { HardwareCatalog } from "@/components/charger-accessories/hardware-catalog";
 import { HelpSection } from "@/components/shared/help-section";
 import { SiteFooter } from "@/components/shared/site-footer";
@@ -21,7 +20,6 @@ export default async function CoversPage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <PageHero align="left" eyebrow="Accessories" title="Covers">
           <p className="mt-3 max-w-2xl text-lg font-semibold text-white">Change the look of your charger in seconds.</p>

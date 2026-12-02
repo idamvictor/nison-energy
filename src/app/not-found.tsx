@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Home, MessageCircle } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { Button } from "@/components/ui/button";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -28,7 +27,6 @@ export default function NotFound() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex flex-1 items-center bg-secondary/50">
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-28">
           <p

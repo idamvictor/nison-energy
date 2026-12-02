@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { HelpSection } from "@/components/shared/help-section";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +21,6 @@ export function BlogPostView({ post }: { post: BlogPost }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <div className="relative overflow-hidden bg-foreground">
           <div className="relative h-72 sm:h-96">

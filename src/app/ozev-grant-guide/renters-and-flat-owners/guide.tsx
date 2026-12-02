@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -183,7 +182,6 @@ export default function RentersFlatOwnersGuide({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="grant-guide flex-1">
         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
           <Reveal>
@@ -318,8 +316,11 @@ export default function RentersFlatOwnersGuide({
                       </p>
                     </div>
                     <p className="text-sm text-foreground/80">
-                      Complete the form below with your details and itemised costs
-                      before generating your OZEV-compliant Renters &amp; Flat Owners grant quote.
+                      Complete the form below with your details and itemised costs to generate your
+                      OZEV-compliant Renters &amp; Flat Owners grant quote. Please note that it is your
+                      responsibility to start the grant registration with OZEV. Once you have registered, we will
+                      support you with the paperwork and installation details needed to complete your
+                      application.
                     </p>
 
                     <form

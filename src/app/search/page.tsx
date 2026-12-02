@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { PageHero } from "@/components/shared/page-hero";
 import { SearchPageInput } from "@/components/search/search-page-input";
@@ -25,7 +24,6 @@ export default async function SearchPage({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <PageHero align="left" eyebrow="Find a product" title="Search">
           <div className="mt-6">

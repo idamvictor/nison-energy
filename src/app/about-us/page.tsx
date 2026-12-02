@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { AboutHero } from "@/components/about/about-hero";
 import { OriginStory } from "@/components/about/origin-story";
 import { WhatSetsUsApart } from "@/components/about/what-sets-us-apart";
@@ -20,7 +19,6 @@ export default function AboutUsPage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <AboutHero />
         <OriginStory />

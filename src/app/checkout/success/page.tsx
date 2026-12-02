@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { Button } from "@/components/ui/button";
 import { ClearCartOnMount } from "@/components/checkout/clear-cart-on-mount";
@@ -34,7 +33,6 @@ export default async function CheckoutSuccessPage({
       {/* A product-page "buy now" paid for just that item — leave the basket. */}
       <ClearCartOnMount keepCart={keepCart === "1"} />
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="mt-2 flex flex-col items-center gap-3 rounded-2xl border border-border bg-secondary px-6 py-16 text-center">

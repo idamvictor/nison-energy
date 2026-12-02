@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { PageHero } from "@/components/shared/page-hero";
 import { HelpSection } from "@/components/shared/help-section";
@@ -55,7 +54,6 @@ export default function IndependentSubcontractorPage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <PageHero
           align="left"

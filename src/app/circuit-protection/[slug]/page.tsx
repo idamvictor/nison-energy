@@ -10,7 +10,6 @@ import { AdminEditLink } from "@/components/shared/admin-edit-link";
 import { deliveryPolicyMarkdown, returnsPolicyMarkdown } from "@/lib/content/legal";
 import { brandDispatchNote } from "@/lib/content/brand-notes";
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { HelpSection } from "@/components/shared/help-section";
 import { ProductGallery } from "@/components/shared/product-gallery";
@@ -86,7 +85,6 @@ export default async function CircuitProtectorDetailPage({ params }: { params: P
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">

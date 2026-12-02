@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import {
   ApplyButton,
@@ -191,7 +190,6 @@ export default function WorkplaceChargingSchemeGuide({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="grant-guide flex-1">
         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
           <Reveal>

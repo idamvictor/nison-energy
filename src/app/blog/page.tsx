@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { TrustBar } from "@/components/shared/trust-bar";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { CategoryHero } from "@/components/shared/category-hero";
 import { HelpSection } from "@/components/shared/help-section";
@@ -26,7 +25,6 @@ export default async function BlogPage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
-      <TrustBar />
       <main className="flex-1">
         <CategoryHero
           title="The Ocunio Energy Blog"

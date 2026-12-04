@@ -123,6 +123,8 @@ function bool(value: unknown): boolean {
 
 export async function createLead(
   input: CreateLeadInput,
+  /** notifyCustomer: false = staff alert only (no customer ack email / inbox note), e.g. mid-checkout deal leads. */
+  { notifyCustomer = true }: { notifyCustomer?: boolean } = {},
 ): Promise<CreateLeadResult> {
   const firstName = str(input.firstName);
   const lastName = str(input.lastName);
@@ -163,20 +165,24 @@ export async function createLead(
   });
   revalidateTag(CACHE_TAGS.leads, { expire: 0 });
 
-  await createNotification({
-    userId: lead.userId,
-    kind: "enquiry",
-    title: `Enquiry received — ${lead.areaOfEnquiry}`,
-    body: `We've got your ${lead.reasonForEnquiry} enquiry. The team will be in touch shortly.`,
-    href: "/account/inbox",
-  });
+  if (notifyCustomer) {
+    await createNotification({
+      userId: lead.userId,
+      kind: "enquiry",
+      title: `Enquiry received — ${lead.areaOfEnquiry}`,
+      body: `We've got your ${lead.reasonForEnquiry} enquiry. The team will be in touch shortly.`,
+      href: "/account/inbox",
+    });
+  }
 
   after(async () => {
     const staff = await getStaffEmails();
     const alert = staffLeadAlert(lead);
     await sendEmail({ to: staff, replyTo: lead.email, ...alert });
-    const ack = await customerEnquiryAck(lead);
-    await sendEmail({ to: lead.email, ...ack });
+    if (notifyCustomer) {
+      const ack = await customerEnquiryAck(lead);
+      await sendEmail({ to: lead.email, ...ack });
+    }
   });
 
   return { ok: true, id: lead.id };

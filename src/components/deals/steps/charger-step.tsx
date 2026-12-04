@@ -6,17 +6,20 @@ import { Check, Star } from "lucide-react";
 import { Reveal } from "@/components/shared/reveal";
 import { Panel, TickMark, useCountUp } from "@/components/deals/deal-ui";
 import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
-import { gbp, instalment, type Deal, type DealVariant, type DealVariantKey } from "@/lib/deals/current";
+import { gbp, instalment, type Deal, type DealOffer, type DealVariant, type DealVariantKey } from "@/lib/deals/current";
 import { cn } from "@/lib/utils";
 
 /** Step 01 — the deal itself: both chargers, the gift, features and what's included. */
 export function ChargerStep({
   deal,
+  offer,
   variant,
   onVariant,
   onSeePlans,
 }: {
   deal: Deal;
+  /** Live DB prices; variants without one aren't offered. */
+  offer: DealOffer;
   variant: DealVariantKey;
   onVariant: (key: DealVariantKey) => void;
   onSeePlans: () => void;
@@ -37,11 +40,12 @@ export function ChargerStep({
       </div>
 
       {/* The two chargers */}
-      <div role="radiogroup" aria-label="Choose your charger" className="grid gap-4 sm:grid-cols-2">
-        {deal.variants.map((v, i) => (
+      <div role="radiogroup" aria-label="Choose your charger" className="mt-2 grid gap-8 sm:grid-cols-2 sm:gap-6 xl:gap-8">
+        {deal.variants.filter((v) => offer[v.key]).map((v, i) => (
           <VariantCard
             key={v.key}
             deal={deal}
+            price={offer[v.key]!.total}
             v={v}
             index={i}
             selected={variant === v.key}
@@ -84,7 +88,7 @@ export function ChargerStep({
             <div>
               <h2 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">What&apos;s the deal</h2>
               <p className="deal-num font-heading text-[32px] leading-tight font-bold tracking-[-0.03em] text-foreground">
-                {gbp(deal.price)} <span className="text-[13px] font-bold tracking-normal text-foreground/70">INC VAT INSTALLED</span>
+                {gbp(offer[variant]?.total ?? 0, true)} <span className="text-[13px] font-bold tracking-normal text-foreground/70">INC VAT INSTALLED</span>
               </p>
             </div>
             <ul className="grid flex-[1_1_360px] gap-x-4 gap-y-1.5 text-[13.5px] font-medium text-foreground sm:grid-cols-2">
@@ -141,6 +145,7 @@ export function ChargerStep({
 
 function VariantCard({
   deal,
+  price,
   v,
   index,
   selected,
@@ -148,13 +153,14 @@ function VariantCard({
   onSeePlans,
 }: {
   deal: Deal;
+  price: number;
   v: DealVariant;
   index: number;
   selected: boolean;
   onSelect: () => void;
   onSeePlans: () => void;
 }) {
-  const [priceRef, shown] = useCountUp<HTMLDivElement>(deal.price);
+  const [priceRef, shown] = useCountUp<HTMLDivElement>(price);
   return (
     <div
       role="radio"
@@ -180,23 +186,23 @@ function VariantCard({
         </span>
       </div>
 
-      <div className="relative grid h-64 place-items-center overflow-hidden bg-[var(--deal-wash)] sm:h-72">
+      <div className="relative grid h-72 place-items-center bg-[var(--deal-wash)] sm:h-80 xl:h-[22rem]">
         <Image
           src={v.image}
           alt={v.imageAlt}
           width={600}
           height={780}
-          sizes="(min-width: 640px) 300px, 80vw"
+          sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 90vw"
           className="h-[86%] w-auto object-contain transition-transform duration-700 ease-[var(--ease-reveal)] group-hover:scale-[1.04]"
         />
-        {/* Top pick sticker */}
+        {/* Top pick sticker — overhangs the image corner */}
         <div
-          className="deal-float absolute top-2 left-2 flex size-[88px] flex-col items-center justify-center rounded-full border-2 border-dashed border-foreground bg-accent text-center leading-[1.05] text-foreground shadow-[0_0_0_4px_var(--accent),0_10px_20px_rgb(15_23_42/0.25)]"
+          className="deal-float absolute -top-4 -left-4 z-10 flex size-[84px] sm:size-[96px] flex-col items-center justify-center rounded-full border-2 border-dashed border-foreground bg-accent text-center leading-[1.05] text-foreground shadow-[0_0_0_4px_var(--accent),0_10px_20px_rgb(15_23_42/0.25)]"
           style={{ ["--rot" as string]: "-12deg", transform: "rotate(-12deg)" }}
         >
-          <span className="text-[9px] font-extrabold tracking-[0.1em]">{deal.month.toUpperCase()}&apos;S</span>
-          <span className="my-0.5 font-heading text-lg font-bold">TOP</span>
-          <span className="text-[11px] font-extrabold tracking-[0.14em]">PICK</span>
+          <span className="text-[9px] font-extrabold tracking-[0.08em] sm:text-[10px]">{deal.month.toUpperCase()}&apos;S</span>
+          <span className="my-0.5 font-heading text-lg leading-none font-bold sm:text-xl">TOP</span>
+          <span className="text-[11px] font-extrabold tracking-[0.14em] sm:text-xs">PICK</span>
         </div>
         {/* Free bag tag */}
         <div className="absolute right-2 bottom-2 flex rotate-[5deg] items-center gap-1.5 bg-white py-1.5 pr-2 pl-1.5 shadow-[0_10px_24px_rgb(15_23_42/0.18)] transition-transform duration-500 group-hover:rotate-0">
@@ -224,13 +230,13 @@ function VariantCard({
 
       <div ref={priceRef} className="deal-shine bg-foreground px-3 py-3.5 text-center text-background">
         <div className="deal-num font-heading text-[58px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[64px]">
-          {gbp(shown)}
+          {gbp(shown, true)}
         </div>
         <div className="mt-1.5 text-[13px] font-bold tracking-[0.06em] uppercase">Inc VAT · Fully installed</div>
       </div>
 
       <div className="text-center text-[13px] leading-relaxed">
-        3 interest-free payments of <strong className="deal-num">{gbp(instalment(deal.price), true)}</strong> with <KlarnaPill />{" "}
+        3 interest-free payments of <strong className="deal-num">{gbp(instalment(price), true)}</strong> with <KlarnaPill />{" "}
         <button
           type="button"
           onClick={(e) => {

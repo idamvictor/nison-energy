@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Counts up to `target` the first time the element scrolls into view. */
+/** Counts up to `target` (pence-accurate) the first time the element scrolls into view. */
 export function useCountUp<T extends HTMLElement>(target: number, duration = 900) {
   const ref = useRef<T>(null);
   const [value, setValue] = useState(target);
@@ -26,7 +26,7 @@ export function useCountUp<T extends HTMLElement>(target: number, duration = 900
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
           const eased = 1 - Math.pow(1 - t, 3);
-          setValue(Math.round(target * eased));
+          setValue(Math.round(target * 100 * eased) / 100);
           if (t < 1) requestAnimationFrame(tick);
         };
         setValue(0);

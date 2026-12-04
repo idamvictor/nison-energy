@@ -3,22 +3,7 @@
 import { Building2, Car, CarFront, Home, House, KeyRound, Ruler, Warehouse, XCircle } from "lucide-react";
 
 import { ChoiceTile, Note, Question } from "@/components/deals/deal-ui";
-
-export type HomeAnswers = {
-  owner?: "yes" | "rented";
-  property?: "house" | "bungalow" | "flat";
-  parking?: "driveway" | "garage" | "none";
-  distance?: "under10" | "10to20" | "over20";
-};
-
-export const homeComplete = (h: HomeAnswers) => Boolean(h.owner && h.property && h.parking && h.distance);
-
-export const HOME_LABELS = {
-  owner: { yes: "Homeowner", rented: "Rented" },
-  property: { house: "House", bungalow: "Bungalow", flat: "Flat" },
-  parking: { driveway: "Driveway", garage: "Garage", none: "No off-street parking" },
-  distance: { under10: "Under 10m", "10to20": "10–20m", over20: "Over 20m" },
-} as const;
+import type { HomeAnswers } from "@/lib/deals/home";
 
 /** Step 02 — a few questions about the property; each answer reveals the next. */
 export function HomeStep({ value, onChange }: { value: HomeAnswers; onChange: (next: HomeAnswers) => void }) {

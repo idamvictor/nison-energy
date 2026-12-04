@@ -1,6 +1,10 @@
 // Deal of the Month. Copy is the client's (vchrgd-seven-portrait_2.html), word
-// for word. Static for now (UI only) — swap monthly, or move to the DB once the
-// flow is wired to orders.
+// for word; prices are NOT here — they come from the products in the DB
+// (getDealOffer, src/lib/deals/queries.ts), so the deal always matches checkout.
+// Swap the copy / SKUs monthly.
+
+/** areaOfEnquiry on leads captured by the deal flow (admin source filter + "Won" matching). */
+export const DEAL_AREA = "Deal of the Month";
 
 export type DealVariantKey = "teth" | "unteth";
 
@@ -20,8 +24,6 @@ export type Deal = {
   eyebrow: string;
   title: string;
   tagline: string;
-  /** Inc VAT, charger + standard installation. */
-  price: number;
   variants: DealVariant[];
   gift: { eyebrow: string; title: string; body: string; name: string; worth: number; image: string };
   features: string[];
@@ -40,7 +42,6 @@ export const CURRENT_DEAL: Deal = {
   eyebrow: "Home EV charger · fully installed",
   title: "VCHRGD Seven 7.4kW EV Charger",
   tagline: "Tethered or untethered: same price, same installation.",
-  price: 880,
   variants: [
     {
       key: "teth",
@@ -121,10 +122,28 @@ export const CURRENT_DEAL: Deal = {
 
 export const STEPS = ["Charger", "Your home", "Details", "Payment"] as const;
 
+/** Live price of one variant, from its DB product (charger + standard installation). */
+export type DealVariantPrice = {
+  productId: string;
+  name: string;
+  brand: string;
+  chargerPrice: number;
+  installFee: number;
+  /** Inc VAT, charger + standard installation — what checkout charges. */
+  total: number;
+  cableLength: string | null;
+  /** Product image for the cart line (falls back to the deal artwork). */
+  image: string;
+};
+
+/** Variant key → live price; variants missing/inactive in the DB are absent. */
+export type DealOffer = Partial<Record<DealVariantKey, DealVariantPrice>>;
+
 /** Klarna pay-in-3 instalment, rounded to the penny. */
 export const instalment = (price: number) => Math.round((price / 3) * 100) / 100;
 
-export const gbp = (n: number, pence = false) =>
+/** £880 for whole pounds, £880.60 otherwise (or always with pence when asked). */
+export const gbp = (n: number, pence = !Number.isInteger(n)) =>
   n.toLocaleString("en-GB", {
     style: "currency",
     currency: "GBP",

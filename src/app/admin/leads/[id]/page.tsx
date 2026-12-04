@@ -111,7 +111,7 @@ export default async function LeadDetailPage({
                   <dt className="text-xs font-medium text-muted-foreground">
                     Additional information
                   </dt>
-                  <dd className="mt-1 text-sm text-foreground">
+                  <dd className="mt-1 text-sm whitespace-pre-line text-foreground">
                     {lead.additionalInformation}
                   </dd>
                 </div>

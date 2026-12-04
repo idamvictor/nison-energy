@@ -18,7 +18,7 @@ export function StepIndicator({
   onGo: (index: number) => void;
 }) {
   return (
-    <nav aria-label="Checkout progress" className="mx-auto max-w-[720px]">
+    <nav aria-label="Checkout progress" className="mx-auto max-w-[920px]">
       <ol className="flex items-start">
         {steps.map((label, i) => {
           const done = i < current;

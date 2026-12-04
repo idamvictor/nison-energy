@@ -15,7 +15,7 @@ const TRUST = [
   { icon: Headset, label: "UK-based support" },
 ];
 
-function SummaryBody({ deal, variant }: { deal: Deal; variant: DealVariant }) {
+function SummaryBody({ deal, variant, price }: { deal: Deal; variant: DealVariant; price: number }) {
   return (
     <>
       <div className="flex gap-3.5">
@@ -33,7 +33,7 @@ function SummaryBody({ deal, variant }: { deal: Deal; variant: DealVariant }) {
       <div className="mt-4 flex flex-col gap-2 border-t border-[var(--deal-line)] pt-4 text-[13.5px]">
         <div className="flex justify-between">
           <span className="text-muted-foreground">Charger + standard installation</span>
-          <span className="deal-num font-semibold">{gbp(deal.price)}</span>
+          <span className="deal-num font-semibold">{gbp(price, true)}</span>
         </div>
         <div className="flex justify-between">
           <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -46,12 +46,12 @@ function SummaryBody({ deal, variant }: { deal: Deal; variant: DealVariant }) {
       <div className="mt-4 flex items-end justify-between border-t border-[var(--deal-line)] pt-4">
         <div>
           <p className="text-xs text-muted-foreground">Total, inc VAT</p>
-          <p key={deal.price} className="deal-num deal-value-change font-heading text-[34px] leading-none font-bold tracking-[-0.03em] text-foreground">
-            {gbp(deal.price)}
+          <p key={price} className="deal-num deal-value-change font-heading text-[34px] leading-none font-bold tracking-[-0.03em] text-foreground">
+            {gbp(price, true)}
           </p>
         </div>
         <p className="text-right text-xs leading-snug text-muted-foreground">
-          or 3 × <strong className="deal-num text-foreground">{gbp(instalment(deal.price), true)}</strong>
+          or 3 × <strong className="deal-num text-foreground">{gbp(instalment(price), true)}</strong>
           <br />
           with <KlarnaPill />
         </p>
@@ -70,7 +70,7 @@ function SummaryBody({ deal, variant }: { deal: Deal; variant: DealVariant }) {
 }
 
 /** Sticky summary column on desktop; a bottom bar + slide-up sheet on phones. */
-export function OrderSummary({ deal, variant }: { deal: Deal; variant: DealVariant }) {
+export function OrderSummary({ deal, variant, price }: { deal: Deal; variant: DealVariant; price: number }) {
   const [open, setOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   // Lift the WhatsApp button above the phone bottom bar (same as the compare bar).
@@ -92,7 +92,7 @@ export function OrderSummary({ deal, variant }: { deal: Deal; variant: DealVaria
       <aside className="hidden lg:sticky lg:top-24 lg:block">
         <div className="border border-[var(--deal-line)] bg-white p-5">
           <p className="mb-4 font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">Order summary</p>
-          <SummaryBody deal={deal} variant={variant} />
+          <SummaryBody deal={deal} variant={variant} price={price} />
         </div>
       </aside>
 
@@ -101,7 +101,7 @@ export function OrderSummary({ deal, variant }: { deal: Deal; variant: DealVaria
         <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center justify-between gap-3 text-left">
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold text-foreground">VCHRGD Seven {variant.name}</span>
-            <span className="deal-num font-heading text-xl font-bold text-foreground">{gbp(deal.price)}</span>
+            <span className="deal-num font-heading text-xl font-bold text-foreground">{gbp(price, true)}</span>
           </span>
           <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary-ink">
             View summary <ChevronUp className="size-4" />
@@ -119,7 +119,7 @@ export function OrderSummary({ deal, variant }: { deal: Deal; variant: DealVaria
                 <X className="size-4" />
               </button>
             </div>
-            <SummaryBody deal={deal} variant={variant} />
+            <SummaryBody deal={deal} variant={variant} price={price} />
           </div>
         </div>
       )}

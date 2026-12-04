@@ -3,10 +3,14 @@ import Link from "next/link";
 import { ArrowRight, Gift } from "lucide-react";
 
 import { CURRENT_DEAL, gbp } from "@/lib/deals/current";
+import { getDealOffer } from "@/lib/deals/queries";
 
-/** Homepage promo for the Deal of the Month (links to /deals). */
-export function DealOfMonthStrip() {
+/** Homepage promo for the Deal of the Month (links to /deals); hidden once the deal has ended. */
+export async function DealOfMonthStrip() {
   const deal = CURRENT_DEAL;
+  const prices = Object.values(await getDealOffer()).map((v) => v!.total);
+  if (prices.length === 0) return null;
+  const from = Math.min(...prices);
   return (
     <section className="bg-white px-4 py-6 sm:px-6 lg:px-8">
       <Link
@@ -32,7 +36,7 @@ export function DealOfMonthStrip() {
           </p>
           <p className="mt-1.5 font-heading text-xl leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">
             VCHRGD Seven fully installed{" "}
-            <span className="text-accent">{gbp(deal.price)}</span>
+            <span className="text-accent">{gbp(from, true)}</span>
           </p>
           <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-white/70 sm:justify-start">
             <Gift className="size-4 text-accent" /> Plus a free {deal.gift.name.toLowerCase()}, worth {gbp(deal.gift.worth)}

@@ -21,6 +21,7 @@ import { invoiceFor, paymentMethodLabel } from "@/lib/orders/invoice";
 import { buildOrderInvoicePdf } from "@/lib/pdf/order-invoice";
 import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
 import { withSkus } from "@/lib/orders/skus";
+import { markDealLeadWon } from "@/lib/deals/won";
 
 type DraftDetails = ContactDetails & { termsAcceptedAt?: string };
 
@@ -102,6 +103,12 @@ export async function sendPaidOrderEmails(paidOrder: OrderWithItems): Promise<vo
     await sendEmail({ to: staff, subject: po.subject, html: po.html });
   } catch (err) {
     console.error("[supplier-order] could not build the purchase order:", err);
+  }
+  // Deal of the Month: the customer's open deal lead converted.
+  try {
+    await markDealLeadWon(order);
+  } catch (err) {
+    console.error("[deals] could not mark the deal lead Won:", err);
   }
 }
 

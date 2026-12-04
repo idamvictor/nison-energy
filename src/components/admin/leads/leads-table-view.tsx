@@ -13,20 +13,27 @@ import {
 } from "@/components/ui/select";
 import { LeadTable } from "@/components/admin/shared/lead-table";
 import { leadStatuses, type AdminLead, type LeadStatus } from "@/lib/leads/types";
+import { DEAL_AREA } from "@/lib/deals/current";
+
+// Values double as the trigger text.
+type Source = "All sources" | "Deal of the Month" | "Other enquiries";
 
 export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<LeadStatus | "all">("all");
+  const [source, setSource] = useState<Source>("All sources");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return leads.filter((lead) => {
       const matchesStatus = status === "all" || lead.status === status;
+      const isDeal = lead.areaOfEnquiry === DEAL_AREA;
+      const matchesSource = source === "All sources" || (source === "Deal of the Month" ? isDeal : !isDeal);
       const haystack =
         `${lead.firstName} ${lead.lastName} ${lead.email} ${lead.companyName ?? ""}`.toLowerCase();
-      return matchesStatus && (q === "" || haystack.includes(q));
+      return matchesStatus && matchesSource && (q === "" || haystack.includes(q));
     });
-  }, [leads, query, status]);
+  }, [leads, query, status, source]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,6 +55,17 @@ export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
           />
         </div>
 
+        <div className="flex flex-col gap-3 sm:flex-row">
+        <Select value={source} onValueChange={(value) => setSource(value as Source)}>
+          <SelectTrigger className="w-full sm:w-48">
+            <SelectValue placeholder="All sources" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="All sources">All sources</SelectItem>
+            <SelectItem value="Deal of the Month">Deal of the Month</SelectItem>
+            <SelectItem value="Other enquiries">Other enquiries</SelectItem>
+          </SelectContent>
+        </Select>
         <Select
           value={status}
           onValueChange={(value) => setStatus(value as LeadStatus | "all")}
@@ -64,6 +82,7 @@ export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
             ))}
           </SelectContent>
         </Select>
+        </div>
       </div>
 
       <LeadTable leads={filtered} />

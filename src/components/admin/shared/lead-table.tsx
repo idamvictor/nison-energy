@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/admin/shared/status-badge";
 import type { AdminLead } from "@/lib/leads/types";
+import { DEAL_AREA } from "@/lib/deals/current";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
@@ -67,9 +68,15 @@ export function LeadTable({ leads }: { leads: AdminLead[] }) {
               </TableCell>
               <TableCell>
                 <p className="text-foreground">{lead.reasonForEnquiry}</p>
-                <p className="text-xs text-muted-foreground">
-                  {lead.areaOfEnquiry}
-                </p>
+                {lead.areaOfEnquiry === DEAL_AREA ? (
+                  <span className="mt-0.5 inline-flex items-center rounded-full bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent-strong">
+                    Deal of the Month
+                  </span>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {lead.areaOfEnquiry}
+                  </p>
+                )}
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {formatDate(lead.submittedAt)}

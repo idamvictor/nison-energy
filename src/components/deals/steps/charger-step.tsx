@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Check, Star } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { Reveal } from "@/components/shared/reveal";
 import { Panel, TickMark, useCountUp } from "@/components/deals/deal-ui";
@@ -26,21 +26,8 @@ export function ChargerStep({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      {/* Heading */}
-      <div className="text-center">
-        <span className="deal-pop inline-flex items-center gap-1.5 bg-foreground px-3.5 py-1.5 text-xs font-extrabold tracking-[0.1em] text-accent uppercase">
-          <Star className="size-3.5 fill-accent" />
-          {deal.badge}
-        </span>
-        <p className="mt-3 text-xs font-bold tracking-[0.08em] text-primary-ink uppercase">{deal.eyebrow}</p>
-        <h1 className="mt-1 font-heading text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-[38px]">
-          {deal.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-[15px]">{deal.tagline}</p>
-      </div>
-
       {/* The two chargers */}
-      <div role="radiogroup" aria-label="Choose your charger" className="mt-2 grid gap-8 sm:grid-cols-2 sm:gap-6 xl:gap-8">
+      <div role="radiogroup" aria-label="Choose your charger" className="grid gap-8 sm:grid-cols-2 sm:gap-6 xl:gap-8">
         {deal.variants.filter((v) => offer[v.key]).map((v, i) => (
           <VariantCard
             key={v.key}

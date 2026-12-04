@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Lock, LoaderCircle, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, LoaderCircle } from "lucide-react";
 
 import { StepIndicator } from "@/components/deals/step-indicator";
 import { OrderSummary } from "@/components/deals/order-summary";
@@ -115,25 +115,50 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
 
   return (
     <div className="deal-flow min-h-screen bg-[var(--deal-page)] pb-28 lg:pb-16">
-      {/* Top strip */}
-      <div className="deal-shine bg-foreground text-background">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-2.5 text-[13px] sm:px-6 lg:px-8">
-          <span className="grid size-7 shrink-0 place-items-center bg-accent text-accent-foreground">
-            <Sparkles className="size-3.5" />
-          </span>
-          <span className="deal-shimmer truncate font-semibold">
-            {deal.badge} · {total} fully installed · Free {deal.gift.name.toLowerCase()}
-          </span>
-          <span className="ml-auto hidden shrink-0 font-mono text-[11px] tracking-[0.1em] text-background/60 uppercase sm:inline">
-            Deal of the Month
-          </span>
+      {/* Solid ink band, angled slice at the bottom. No gradients. */}
+      <section className="bg-ink text-white [clip-path:polygon(0_0,100%_0,100%_calc(100%-40px),0_100%)] lg:[clip-path:polygon(0_0,100%_0,100%_calc(100%-96px),0_100%)]">
+        <div className="mx-auto max-w-[1400px] px-4 pt-6 pb-24 sm:px-6 sm:pt-8 lg:px-8 lg:pb-40">
+          {/* Label row */}
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4 font-mono text-[11px] tracking-[0.12em] uppercase">
+            <span className="flex items-center gap-2.5 text-white">
+              <span aria-hidden className="size-2 bg-accent" />
+              Deal of the Month · {deal.badge}
+            </span>
+            <span className="hidden text-white/55 sm:inline">
+              Fully installed · Free {gbp(deal.gift.worth)} cable bag
+            </span>
+          </div>
+
+          {/* Headline + live price */}
+          <div className="mt-8 flex flex-col gap-6 lg:mt-12 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <p className="deal-reveal text-xs font-bold tracking-[0.12em] text-accent uppercase">{deal.eyebrow}</p>
+              <h1
+                className="deal-reveal mt-3 font-heading text-[34px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[64px]"
+                style={{ animationDelay: "60ms" }}
+              >
+                {deal.title}
+              </h1>
+              <p className="deal-reveal mt-4 text-[15px] text-white/65 sm:text-lg" style={{ animationDelay: "120ms" }}>
+                {deal.tagline}
+              </p>
+            </div>
+            <div className="deal-reveal shrink-0 lg:text-right" style={{ animationDelay: "180ms" }}>
+              <p className="deal-num font-heading text-[44px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[56px]">
+                {total}
+              </p>
+              <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-white/55 uppercase">Inc VAT · fully installed</p>
+            </div>
+          </div>
+
+          <div className="mt-10 lg:mt-14">
+            <StepIndicator steps={STEPS} current={step} onGo={(i) => i < 3 && go(i)} tone="dark" />
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-[1400px] px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8">
-        <StepIndicator steps={STEPS} current={step} onGo={(i) => i < 3 && go(i)} />
-
-        <div className="mt-7 grid gap-6 sm:mt-9 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
+      <div className="relative z-10 mx-auto -mt-12 max-w-[1400px] px-4 sm:px-6 lg:-mt-24 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
           <div ref={panelRef} className="min-w-0 scroll-mt-24">
             <div key={Math.min(step, 2)} data-direction={direction} className="deal-step-enter">
               <div className={step === 0 ? "" : "border border-[var(--deal-line)] bg-white p-5 sm:p-8"}>

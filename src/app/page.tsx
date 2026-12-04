@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/shared/site-header";
 // Previous Figma hero — kept for reference.
 // import { HeroBanner } from "@/components/home/hero-banner";
 import { HomeHero } from "@/components/home/home-hero";
+import { DealOfMonthStrip } from "@/components/home/deal-of-month-strip";
 import { CategoryCards } from "@/components/home/category-cards";
 import { TrustedInstallers } from "@/components/home/trusted-installers";
 import { ProductGrid } from "@/components/home/product-grid";
@@ -31,6 +32,7 @@ export default function Home() {
         {/* Previous Figma hero — kept for reference. */}
         {/* <HeroBanner /> */}
         <HomeHero />
+        <DealOfMonthStrip />
         <ProductGrid
           featured
           viewAllHref="/home-charging"

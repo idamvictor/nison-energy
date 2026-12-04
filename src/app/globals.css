@@ -335,3 +335,123 @@
   ):not(:disabled) {
   border-color: var(--guide-field-hover);
 }
+
+/* ─── Deal of the Month flow (/deals) ─────────────────────────────────────
+   Square-cornered checkout feel (after payments.vchrgd.app), in Ocunio colours.
+   Motion only when the visitor hasn't asked for reduced motion. */
+.deal-flow {
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --deal-page: #eef0f3;
+  --deal-wash: #f5f7f9;
+  --deal-line: #e4e7ec;
+  --deal-line-strong: #c9ced6;
+}
+.deal-flow .deal-num {
+  font-variant-numeric: tabular-nums;
+}
+.deal-flow .deal-press:not(:disabled):active {
+  transform: scale(0.98);
+}
+.deal-flow .deal-progress-fill {
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-reveal);
+}
+
+@keyframes deal-step-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deal-step-in-back {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deal-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deal-check-in {
+  from { opacity: 0; transform: translateX(6px) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deal-pop {
+  from { opacity: 0; transform: scale(0.6) rotate(var(--rot, 0deg)); }
+  to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+}
+@keyframes deal-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes deal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes deal-value {
+  from { opacity: 0.35; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes deal-shine-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  45%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes deal-shimmer {
+  0% { background-position: 100% 0; }
+  40%, 100% { background-position: 0 0; }
+}
+@keyframes deal-float {
+  0%, 100% { transform: rotate(var(--rot, -12deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--rot, -12deg) + 3deg)) translateY(-4px); }
+}
+@keyframes deal-choice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 30%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in oklch, var(--accent) 12%, transparent); }
+}
+@keyframes deal-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes deal-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(0.6); }
+}
+@keyframes deal-dot-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 60%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deal-flow .deal-step-enter { animation: deal-step-in 0.28s var(--ease-ui) both; }
+  .deal-flow .deal-step-enter[data-direction="back"] { animation-name: deal-step-in-back; }
+  .deal-flow .deal-reveal { animation: deal-reveal 0.24s var(--ease-ui) both; }
+  .deal-flow .deal-check-in { animation: deal-check-in 0.24s var(--ease-reveal) both; }
+  .deal-flow .deal-pop { animation: deal-pop 0.4s var(--ease-reveal) both; }
+  .deal-flow .deal-sheet { animation: deal-sheet-up 0.32s var(--ease-reveal) both; }
+  .deal-flow .deal-backdrop { animation: deal-fade 0.2s var(--ease-ui) both; }
+  .deal-flow .deal-value-change { animation: deal-value 0.32s var(--ease-ui); }
+  .deal-flow .deal-float { animation: deal-float 4.5s ease-in-out infinite; }
+  .deal-flow .deal-choice-active { animation: deal-choice-pulse 2.4s var(--ease-ui) infinite; }
+  .deal-flow .deal-check-draw path {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+    animation: deal-check-draw 0.5s 0.25s var(--ease-reveal) forwards;
+  }
+  .deal-flow .deal-burst > span { animation: deal-burst 0.9s 0.15s var(--ease-reveal) both; }
+  .deal-dot-pulse { animation: deal-dot-pulse 1.8s ease-out infinite; }
+  .deal-shine { position: relative; overflow: hidden; isolation: isolate; }
+  .deal-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    animation: deal-shine-sweep 3.6s var(--ease-ui) infinite;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .deal-shimmer {
+    color: transparent;
+    background: linear-gradient(110deg, #fff 40%, rgb(255 255 255 / 0.45) 50%, #fff 60%) 0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: deal-shimmer 2.8s var(--ease-ui) infinite;
+  }
+}

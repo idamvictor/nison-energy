@@ -1,0 +1,133 @@
+// Deal of the Month. Copy is the client's (vchrgd-seven-portrait_2.html), word
+// for word. Static for now (UI only) — swap monthly, or move to the DB once the
+// flow is wired to orders.
+
+export type DealVariantKey = "teth" | "unteth";
+
+export type DealVariant = {
+  key: DealVariantKey;
+  chip: string;
+  name: string;
+  sub: string;
+  sku: string;
+  image: string;
+  imageAlt: string;
+};
+
+export type Deal = {
+  month: string;
+  badge: string;
+  eyebrow: string;
+  title: string;
+  tagline: string;
+  /** Inc VAT, charger + standard installation. */
+  price: number;
+  variants: DealVariant[];
+  gift: { eyebrow: string; title: string; body: string; name: string; worth: number; image: string };
+  features: string[];
+  octopus: { image: string; name: string; note: string };
+  dealIncludes: string[];
+  installPill: string;
+  installIncludes: { title: string; body: string }[];
+  installFootnote: string;
+  /** "How your installation works" — our process (virtual survey link, not self-serve). */
+  process: { title: string; body: string }[];
+};
+
+export const CURRENT_DEAL: Deal = {
+  month: "December",
+  badge: "December's Top Pick",
+  eyebrow: "Home EV charger · fully installed",
+  title: "VCHRGD Seven 7.4kW EV Charger",
+  tagline: "Tethered or untethered: same price, same installation.",
+  price: 880,
+  variants: [
+    {
+      key: "teth",
+      chip: "Tethered",
+      name: "7.4kW Tethered",
+      sub: "5m Type 2 cable attached",
+      sku: "E007STH-01",
+      image: "/deals/vchrgd-seven/tethered.jpg",
+      imageAlt: "VCHRGD Seven tethered charger in matte black with coiled Type 2 cable",
+    },
+    {
+      key: "unteth",
+      chip: "Untethered",
+      name: "7.4kW Untethered",
+      sub: "Type 2 socket, use your own cable",
+      sku: "E007SUH-01",
+      image: "/deals/vchrgd-seven/untethered.jpg",
+      imageAlt: "VCHRGD Seven untethered charger in matte black with Type 2 socket",
+    },
+  ],
+  gift: {
+    eyebrow: "Free gift with every installation",
+    title: "EV Charging Cable Bag included",
+    body: "Worth £20, included at no extra cost.",
+    name: "EV Charging Cable Bag",
+    worth: 20,
+    image: "/deals/vchrgd-seven/cable-bag.jpg",
+  },
+  features: [
+    "VCHRGD SEVEN 7kW output",
+    "5m tethered Type 2 cable or untethered Type 2 socket",
+    "Adjustable 6A–32A charging current",
+    "Built-in PEN fault detection",
+    "AC/DC earth leakage protection",
+    "Wall or pedestal mounting",
+    "WiFi, Bluetooth, RFID, OCPP 1.6",
+    "App control & dynamic load management",
+    "IP55 weatherproof, matte black",
+    "3-year warranty",
+  ],
+  octopus: { image: "/deals/vchrgd-seven/octopus.jpg", name: "Octopus Energy", note: "Smart tariff compatible" },
+  dealIncludes: [
+    "VCHRGD Seven 7kW EV charger",
+    "Standard Installation*",
+    "OZEV-approved charger",
+    "NICEIC & NAPIT certified installers",
+    "DNO application handled",
+  ],
+  installPill: "Installed nationwide in 5–7 working days",
+  installIncludes: [
+    {
+      title: "Up to 10m Doncaster EV Ultra cable",
+      body: "Neat surface-clipped 3-core power and Cat5e from consumer unit to charger.",
+    },
+    {
+      title: "Type A RCBO & surge protection",
+      body: "Dedicated 40A mini consumer unit with SPD and PEN fault protection to BS 7671.",
+    },
+    { title: "DNO notification paperwork", body: "We handle all DNO notifications and EIC safety certificates." },
+    {
+      title: "Mobile app & tariff handover",
+      body: "Wi-Fi commissioning, CT clamp load balancing and smart tariff pairing.",
+    },
+    { title: "5-year NAPIT workmanship warranty", body: "Alongside your 3-year manufacturer hardware warranty." },
+    { title: "Full BS 7671 testing & certification", body: "Fully tested, certified and configured before we leave." },
+  ],
+  installFootnote:
+    "Every installation includes full BS 7671 electrical testing and certification, plus Wi-Fi and app configuration, so your charger is ready to use before we leave.",
+  process: [
+    { title: "Order & payment", body: "Choose your charger and pay securely online, or spread it over 3 with Klarna." },
+    { title: "Virtual survey link", body: "We send you a virtual survey link: a few photos of your fuse board and charger spot." },
+    { title: "Installation review", body: "Our engineers review your survey and confirm everything is standard." },
+    { title: "Installation booking", body: "We book your installation date, usually within 5–7 working days." },
+    { title: "Charger delivery", body: "Your charger and free cable bag arrive before installation day." },
+    { title: "Installation day", body: "We fit, test, certify and set up the app, so you're charging before we leave." },
+  ],
+};
+
+export const STEPS = ["Charger", "Your home", "Details", "Payment"] as const;
+
+/** Klarna pay-in-3 instalment, rounded to the penny. */
+export const instalment = (price: number) => Math.round((price / 3) * 100) / 100;
+
+export const gbp = (n: number, pence = false) =>
+  n.toLocaleString("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    minimumFractionDigits: pence ? 2 : 0,
+    maximumFractionDigits: pence ? 2 : 0,
+  });

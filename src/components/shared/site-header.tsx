@@ -49,10 +49,17 @@ const accountLinks = [
   { href: "/account/inbox", label: "Inbox", icon: Inbox },
 ];
 
-type NavLink = { href: string; label: string; children?: { href: string; label: string }[] };
+type NavLink = {
+  href: string;
+  label: string;
+  children?: { href: string; label: string }[];
+  /** Promo item (Deal of the Month): gets a pulsing orange dot. */
+  hot?: boolean;
+};
 
 const navLinks: NavLink[] = [
   { href: "/", label: "Home" },
+  { href: "/deals", label: "Deals", hot: true },
   { href: "/home-charging", label: "Residential Chargers" },
   { href: "/workplace-charging", label: "Commercial Chargers" },
   {
@@ -204,6 +211,7 @@ export function SiteHeader() {
                   active ? "text-foreground" : "text-foreground/70"
                 )}
               >
+                {link.hot && <span aria-hidden className="deal-dot-pulse mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-accent align-middle" />}
                 {link.label}
                 <span
                   className={cn(
@@ -335,6 +343,7 @@ export function SiteHeader() {
                           : "text-foreground/80"
                       )}
                     >
+                      {link.hot && <span aria-hidden className="deal-dot-pulse mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-accent align-middle" />}
                       {link.label}
                     </Link>
                   );

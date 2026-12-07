@@ -20,6 +20,8 @@ export type DealVariant = {
 
 export type Deal = {
   month: string;
+  /** When the deal ends (ISO, UK time) — drives the homepage countdown. */
+  endsAt: string;
   badge: string;
   eyebrow: string;
   title: string;
@@ -38,6 +40,7 @@ export type Deal = {
 
 export const CURRENT_DEAL: Deal = {
   month: "December",
+  endsAt: "2026-12-31T23:59:59Z",
   badge: "December's Top Pick",
   eyebrow: "Home EV charger · fully installed",
   title: "VCHRGD Seven 7.4kW EV Charger",

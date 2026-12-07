@@ -413,6 +413,19 @@
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(0.6); }
 }
+@keyframes deal-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes deal-power-flow {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes deal-hover {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 1.5deg)); }
+}
+@keyframes deal-marquee {
+  to { transform: translateX(-50%); }
+}
 @keyframes deal-dot-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 60%, transparent); }
   70%, 100% { box-shadow: 0 0 0 6px transparent; }
@@ -436,6 +449,12 @@
   }
   .deal-flow .deal-burst > span { animation: deal-burst 0.9s 0.15s var(--ease-reveal) both; }
   .deal-dot-pulse { animation: deal-dot-pulse 1.8s ease-out infinite; }
+  /* Homepage Deal of the Month banner loops */
+  .deal-spin { animation: deal-spin 20s linear infinite; }
+  .deal-power-flow { animation: deal-power-flow 0.9s linear infinite; }
+  .deal-hover { animation: deal-hover 4.6s ease-in-out infinite; }
+  .deal-marquee { animation: deal-marquee 32s linear infinite; }
+  .deal-marquee-wrap:hover .deal-marquee { animation-play-state: paused; }
   .deal-shine { position: relative; overflow: hidden; isolation: isolate; }
   .deal-shine::after {
     content: "";

@@ -305,7 +305,7 @@ export function SurveyApp({
 const STEP_HINT: Record<number, string> = {
   1: "Choose a charger, or ask us to recommend one.",
   2: "Choose your parking type.",
-  3: "Pick your estimated cable run.",
+  3: "Tick the applicable cable length.",
   4: "Add each required photo to continue.",
   5: "Add your 13-digit MPAN and installation address.",
 };
@@ -746,11 +746,11 @@ function CableStep({ survey, onUpdate }: { survey: SurveyView; onUpdate: (p: Sur
     <>
       <StepHead
         n={4}
-        title="How long is the cable run?"
-        body="Measure roughly from your fuse board (main electricity supply) to where you'd like the charger, including the run along the wall. It's confirmed by your engineer on installation day."
+        title="How far is the charger from your fuse box?"
+        body="Your standard installation includes up to 10 metres of cable. Any additional cable requirements will be assessed following your digital survey. Tick the applicable length."
       />
       <CableDiagram fraction={idx < 0 ? 0 : (idx + 1) / CABLE_OPTIONS.length} label={chosen?.label} />
-      <div role="radiogroup" aria-label="Cable run" className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div role="radiogroup" aria-label="Cable run" className="mt-5 grid gap-2.5 sm:grid-cols-3">
         {CABLE_OPTIONS.map((o) => {
           const selected = survey.cableRun === o.key;
           return (
@@ -766,15 +766,16 @@ function CableStep({ survey, onUpdate }: { survey: SurveyView; onUpdate: (p: Sur
               )}
             >
               <span className="font-heading text-xl font-semibold tracking-tight">{o.label}</span>
-              <span className={cn("deal-num text-sm font-bold", o.extra === 0 ? "text-success" : selected ? "text-accent" : "text-accent-strong")}>
-                {o.extra === 0 ? "Included" : `+£${o.extra}`}
+              <span className={cn("text-sm font-semibold", o.included ? "text-success" : selected ? "text-accent" : "text-accent-strong")}>
+                {o.note}
               </span>
             </button>
           );
         })}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Estimated extra cost only — nothing is charged now. Your engineer confirms the actual length and any extra before work starts.
+        Your standard installation includes up to 10 metres of cable. If your installation requires a cable run of between 10 and 20
+        metres, any additional costs will be confirmed following review of your digital survey.
       </p>
     </>
   );
@@ -996,7 +997,7 @@ function ReviewStep({
     { step: 0, label: "You", value: `${survey.firstName} ${survey.lastName} · ${survey.email} · ${survey.phone}` },
     { step: 1, label: "Charger", value: survey.charger || "—" },
     { step: 2, label: "Parking", value: parking?.title ?? "—" },
-    { step: 3, label: "Cable run", value: cable ? `${cable.label} · ${cable.extra ? `est. +£${cable.extra}` : "included"}` : "—" },
+    { step: 3, label: "Cable run", value: cable ? `${cable.label} · ${cable.note.toLowerCase()}` : "—" },
     { step: 4, label: "Photos", value: `${good.length} photo${good.length === 1 ? "" : "s"}${survey.noGas ? " · no gas supply" : ""}` },
     {
       step: 5,

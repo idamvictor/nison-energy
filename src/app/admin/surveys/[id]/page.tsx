@@ -79,8 +79,8 @@ export default async function AdminSurveyPage({ params }: { params: Promise<{ id
                 value={parking ? `${parking.title}${parking.eligible ? "" : " (not eligible for the grant)"}` : null}
               />
               <Row
-                label="Cable run (estimate)"
-                value={cable ? `${cable.label} · ${cable.extra === 0 ? "Free" : `+£${cable.extra}`}` : null}
+                label="Cable run"
+                value={cable ? `${cable.label} · ${cable.note}` : null}
               />
               <Row label="Gas supply" value={survey.noGas ? "No gas supply" : "Yes"} />
               <Row label="MPAN" value={survey.mpan ? formatMpan(survey.mpan) : null} mono />

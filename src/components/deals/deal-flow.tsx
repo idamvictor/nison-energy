@@ -127,7 +127,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
   const canContinue = step === 2 ? homeComplete(home) : true;
   const next = () => (step === 2 ? void toCheckout() : step === 1 ? void submitDetails() : go(step + 1));
   const total = gbp(price.total, true);
-  const ctaLabel = step === 2 ? `Continue to secure payment · ${total}` : `Continue · ${total}`;
+  const ctaLabel = step === 2 ? `Proceed to secure payment · ${total}` : `Proceed · ${total}`;
 
   return (
     <div className="deal-flow min-h-screen bg-[var(--deal-page)] pb-28 lg:pb-16">
@@ -230,7 +230,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
             </div>
             {step === 2 && !canContinue && (
               <p className="mt-2 text-xs text-muted-foreground">
-                {home.parking === "none" ? "A home charger needs off-street parking." : "Answer each question to continue."}
+                Answer each question to proceed.
               </p>
             )}
             {step === 1 && !formError && (

@@ -111,11 +111,31 @@ export function ChoiceTile({
 }
 
 /** A question block for the home step; fades in when revealed. */
-export function Question({ label, children, note }: { label: string; children: ReactNode; note?: ReactNode }) {
+export function Question({
+  label,
+  children,
+  note,
+  eyebrow,
+  description,
+  columns = 2,
+}: {
+  label: string;
+  children: ReactNode;
+  note?: ReactNode;
+  /** e.g. "Question 1 of 3". */
+  eyebrow?: string;
+  /** Line(s) under the question. */
+  description?: ReactNode;
+  columns?: 2 | 3;
+}) {
   return (
     <fieldset className="deal-reveal">
-      <legend className="mb-3 text-[15px] font-semibold text-foreground">{label}</legend>
-      <div role="radiogroup" aria-label={label} className="grid gap-2.5 sm:grid-cols-2">
+      {eyebrow && (
+        <p className="mb-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-primary-ink uppercase">{eyebrow}</p>
+      )}
+      <legend className={cn("text-[15px] font-semibold text-foreground", description ? "mb-1" : "mb-3")}>{label}</legend>
+      {description && <div className="mb-3 flex flex-col gap-1 text-[13.5px] leading-snug text-muted-foreground">{description}</div>}
+      <div role="radiogroup" aria-label={label} className={cn("grid gap-2.5", columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {children}
       </div>
       {note}
@@ -123,12 +143,14 @@ export function Question({ label, children, note }: { label: string; children: R
   );
 }
 
-export function Note({ tone = "info", children }: { tone?: "info" | "warn"; children: ReactNode }) {
+export function Note({ tone = "info", children }: { tone?: "info" | "warn" | "good"; children: ReactNode }) {
   return (
     <p
       className={cn(
         "deal-reveal mt-3 border-l-2 px-3 py-2 text-[13px] leading-snug",
-        tone === "info" ? "border-primary-ink bg-secondary/50 text-foreground/80" : "border-accent bg-accent/8 text-foreground/80",
+        tone === "info" && "border-primary-ink bg-secondary/50 text-foreground/80",
+        tone === "warn" && "border-accent bg-accent/8 text-foreground/80",
+        tone === "good" && "border-success bg-success/8 text-foreground/85",
       )}
     >
       {children}

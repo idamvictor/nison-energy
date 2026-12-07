@@ -70,7 +70,7 @@ export function surveyGaps(s: SurveyWithPhotos): string[] {
   const gaps: string[] = [];
   if (!s.charger) gaps.push("Choose a charger");
   if (!s.parking) gaps.push("Tell us about your parking");
-  if (!s.cableRun) gaps.push("Estimate the cable run");
+  if (!s.cableRun) gaps.push("Tick the cable length");
   if (!s.mpan || !/^\d{13}$/.test(s.mpan)) gaps.push("Add your 13-digit MPAN");
   if (!s.postcode || !s.address) gaps.push("Add the installation address");
   const missing = missingPhotoKinds(s.photos, s.noGas);

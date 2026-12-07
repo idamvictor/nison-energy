@@ -13,7 +13,7 @@ export const SURVEY_STATUS_LABEL: Record<SurveyStatus, string> = {
 export const SURVEY_STEPS = ["About you", "Charger", "Parking", "Cable run", "Photos", "MPAN & address", "Review"] as const;
 
 export type Parking = "off-street" | "on-street" | "flat";
-export type CableRun = "up10" | "10to15" | "15to20" | "20to25";
+export type CableRun = "up10" | "10to20" | "over20";
 
 export const PARKING_OPTIONS: { key: Parking; title: string; body: string; eligible: boolean; image: string }[] = [
   {
@@ -39,11 +39,11 @@ export const PARKING_OPTIONS: { key: Parking; title: string; body: string; eligi
   },
 ];
 
-export const CABLE_OPTIONS: { key: CableRun; label: string; metres: number; extra: number }[] = [
-  { key: "up10", label: "Up to 10m", metres: 10, extra: 0 },
-  { key: "10to15", label: "10–15m", metres: 15, extra: 50 },
-  { key: "15to20", label: "15–20m", metres: 20, extra: 100 },
-  { key: "20to25", label: "20–25m", metres: 25, extra: 150 },
+/** Same bands and wording as the /deals "Your home" step (client copy). */
+export const CABLE_OPTIONS: { key: CableRun; label: string; included: boolean; note: string }[] = [
+  { key: "up10", label: "Up to 10m", included: true, note: "Included in a standard installation" },
+  { key: "10to20", label: "10 to 20m", included: false, note: "Additional cost may apply" },
+  { key: "over20", label: "Over 20m", included: false, note: "Additional cost may apply" },
 ];
 
 export type PhotoKind = "consumer-unit" | "meter" | "gas-bond" | "water-bond" | "parking" | "additional";

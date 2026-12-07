@@ -32,7 +32,7 @@ export type Deal = {
   installPill: string;
   installIncludes: { title: string; body: string }[];
   installFootnote: string;
-  /** "How your installation works" — our process (virtual survey link, not self-serve). */
+  /** "How your installation works" — our process (our own /virtual-survey). */
   process: { title: string; body: string }[];
 };
 
@@ -93,7 +93,7 @@ export const CURRENT_DEAL: Deal = {
   installPill: "Installed nationwide in 5–7 working days",
   installIncludes: [
     {
-      title: "Up to 10m Doncaster EV Ultra cable",
+      title: "Up to 10m EV Ultra cable",
       body: "Neat surface-clipped 3-core power and Cat5e from consumer unit to charger.",
     },
     {
@@ -105,14 +105,14 @@ export const CURRENT_DEAL: Deal = {
       title: "Mobile app & tariff handover",
       body: "Wi-Fi commissioning, CT clamp load balancing and smart tariff pairing.",
     },
-    { title: "5-year NAPIT workmanship warranty", body: "Alongside your 3-year manufacturer hardware warranty." },
+    { title: "5-year workmanship warranty", body: "Alongside your 3-year manufacturer hardware warranty." },
     { title: "Full BS 7671 testing & certification", body: "Fully tested, certified and configured before we leave." },
   ],
   installFootnote:
     "Every installation includes full BS 7671 electrical testing and certification, plus Wi-Fi and app configuration, so your charger is ready to use before we leave.",
   process: [
     { title: "Order & payment", body: "Choose your charger and pay securely online, or spread it over 3 with Klarna." },
-    { title: "Virtual survey link", body: "We send you a virtual survey link: a few photos of your fuse board and charger spot." },
+    { title: "Virtual survey", body: "Complete our virtual survey online: a few photos of your fuse board and charger spot." },
     { title: "Installation review", body: "Our engineers review your survey and confirm everything is standard." },
     { title: "Installation booking", body: "We book your installation date, usually within 5–7 working days." },
     { title: "Charger delivery", body: "Your charger and free cable bag arrive before installation day." },
@@ -120,7 +120,7 @@ export const CURRENT_DEAL: Deal = {
   ],
 };
 
-export const STEPS = ["Charger", "Your home", "Details", "Payment"] as const;
+export const STEPS = ["Charger", "Details", "Your home", "Payment"] as const;
 
 /** Live price of one variant, from its DB product (charger + standard installation). */
 export type DealVariantPrice = {

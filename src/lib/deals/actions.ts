@@ -18,6 +18,8 @@ export type SaveDealLeadInput = {
   phone: string;
   variant: DealVariantKey;
   home: unknown;
+  /** details: contact only (home not asked yet) · checkout: home answered, going to pay. */
+  stage: "details" | "checkout";
   /** Honeypot — must stay empty. */
   website?: string;
   /** Lead saved earlier this visit (going back and continuing again updates it). */
@@ -33,7 +35,8 @@ const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /**
  * Deal of the Month: saves the visitor as a lead when they finish the Details
- * step — before payment, so drop-offs are still followed up. Staff alert only
+ * step (02), then updates it with their home answers when they continue to
+ * payment — so drop-offs are still followed up. Staff alert only
  * (the customer gets their order email after paying). Re-submitting in the
  * same visit updates that lead rather than creating a duplicate.
  */
@@ -57,15 +60,17 @@ export async function saveDealLead(input: SaveDealLeadInput): Promise<SaveDealLe
   if (!variant || !price) return { ok: false, message: "That charger is no longer available. Please pick the other option." };
 
   const home = cleanHomeAnswers(input.home);
-  if (!homeComplete(home)) return { ok: false, message: "Please answer the questions about your home first." };
+  const toCheckout = input.stage === "checkout";
+  if (toCheckout && !homeComplete(home)) return { ok: false, message: "Please answer the questions about your home first." };
 
   const reasonForEnquiry = `VCHRGD Seven ${variant.name}`;
   const additionalInformation = [
     `Deal: ${CURRENT_DEAL.badge}`,
     `Charger: ${reasonForEnquiry} (SKU ${variant.sku})`,
     `Price: ${gbp(price.total, true)} inc VAT, fully installed`,
-    describeHome(home),
-    "Stage: Sent to checkout (not paid yet)",
+    ...(toCheckout
+      ? [describeHome(home), "Stage: Sent to checkout (not paid yet)"]
+      : ["Stage: Details given (home questions not answered yet)"]),
   ].join("\n");
 
   // Same visit, same person, still untouched → update instead of duplicating.

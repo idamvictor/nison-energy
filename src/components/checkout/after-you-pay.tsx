@@ -4,6 +4,9 @@ import { COMPANY } from "@/lib/company";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
+// Linked to /virtual-survey inside the step copy.
+const SURVEY_PHRASE = "online survey tool";
+
 // Copy from the client's review doc ("What happens after you pay"), word for word.
 const STEPS = [
   {
@@ -31,7 +34,7 @@ const STEPS = [
 
 /**
  * Checkout, above the pay button, for baskets with installation: what happens
- * next — chiefly that the virtual survey link arrives by email.
+ * next — chiefly the virtual survey (linked; opens in a new tab).
  */
 export function AfterYouPay() {
   return (
@@ -60,7 +63,22 @@ export function AfterYouPay() {
               <span className="font-medium text-white">
                 {index + 1}. {title}:
               </span>{" "}
-              {body}
+              {body.includes(SURVEY_PHRASE) ? (
+                <>
+                  {body.split(SURVEY_PHRASE)[0]}
+                  <a
+                    href="/virtual-survey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white underline underline-offset-2 hover:text-white/80"
+                  >
+                    {SURVEY_PHRASE}
+                  </a>
+                  {body.split(SURVEY_PHRASE)[1]}
+                </>
+              ) : (
+                body
+              )}
             </p>
           </li>
         ))}

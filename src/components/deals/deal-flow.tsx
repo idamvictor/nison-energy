@@ -28,10 +28,11 @@ const readLeadId = () => {
 };
 
 /**
- * Deal of the Month: 01 Charger · 02 Your home · 03 Details · 04 Payment.
+ * Deal of the Month: 01 Charger · 02 Details · 03 Your home · 04 Payment.
  * Finishing Details saves the visitor as a lead (so drop-offs are followed
- * up), puts the chosen charger + standard installation in the cart, pre-fills
- * the checkout with their details and opens our real /checkout (step 04).
+ * up); finishing Your home updates that lead, puts the chosen charger +
+ * standard installation in the cart, pre-fills the checkout with their details
+ * and opens our real /checkout (step 04).
  */
 export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
   const router = useRouter();
@@ -66,24 +67,39 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
     });
   };
 
-  /** Details → save the lead → cart + pre-filled checkout → /checkout. */
-  async function toCheckout() {
-    const errors = validateDetails(details);
-    setDetailErrors(errors);
-    if (Object.keys(errors).length) return;
-
+  /** Save (or update) the lead for this visit; false when it failed (errors shown). */
+  async function saveLead(stage: "details" | "checkout"): Promise<boolean> {
     setSaving(true);
     setFormError(null);
-    const result = await saveDealLead({ ...details, variant: variant.key, home, website, leadId: readLeadId() }).catch(() => null);
+    const result = await saveDealLead({ ...details, variant: variant.key, home, stage, website, leadId: readLeadId() }).catch(() => null);
     if (!result || !result.ok) {
       setSaving(false);
-      if (result?.errors) setDetailErrors(result.errors as DetailErrors);
+      if (result?.errors) {
+        setDetailErrors(result.errors as DetailErrors);
+        if (stage === "checkout") go(1);
+      }
       setFormError(result?.message ?? (result ? "Please check the highlighted fields." : "Something went wrong — please try again."));
-      return;
+      return false;
     }
     try {
       if (result.leadId) sessionStorage.setItem(LEAD_KEY, result.leadId);
     } catch {}
+    return true;
+  }
+
+  /** 02 Details → save the lead → 03 Your home. */
+  async function submitDetails() {
+    const errors = validateDetails(details);
+    setDetailErrors(errors);
+    if (Object.keys(errors).length) return;
+    if (!(await saveLead("details"))) return;
+    setSaving(false);
+    go(2);
+  }
+
+  /** 03 Your home → update the lead → cart + pre-filled checkout → /checkout. */
+  async function toCheckout() {
+    if (!(await saveLead("checkout"))) return;
 
     // One deal line, quantity 1 (the other variant swapped out); anything else in the basket stays.
     const cart = useCart.getState();
@@ -108,8 +124,8 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
     router.push("/checkout");
   }
 
-  const canContinue = step === 1 ? homeComplete(home) : true;
-  const next = () => (step === 2 ? void toCheckout() : go(step + 1));
+  const canContinue = step === 2 ? homeComplete(home) : true;
+  const next = () => (step === 2 ? void toCheckout() : step === 1 ? void submitDetails() : go(step + 1));
   const total = gbp(price.total, true);
   const ctaLabel = step === 2 ? `Continue to secure payment · ${total}` : `Continue · ${total}`;
 
@@ -120,8 +136,8 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
         <div className="mx-auto max-w-[1400px] px-4 pt-6 pb-24 sm:px-6 sm:pt-8 lg:px-8 lg:pb-40">
           {/* Label row */}
           <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4 font-mono text-[11px] tracking-[0.12em] uppercase">
-            <span className="flex items-center gap-2.5 text-white">
-              <span aria-hidden className="size-2 bg-accent" />
+            <span className="flex items-center gap-2.5 text-[13px] text-white sm:text-sm">
+              <span aria-hidden className="size-2.5 bg-accent" />
               Deal of the Month · {deal.badge}
             </span>
             <span className="hidden text-white/55 sm:inline">
@@ -152,7 +168,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
           </div>
 
           <div className="mt-10 lg:mt-14">
-            <StepIndicator steps={STEPS} current={step} onGo={(i) => i < 3 && go(i)} tone="dark" />
+            <StepIndicator steps={STEPS} current={step} onGo={(i) => i < step && i < 3 && go(i)} tone="dark" />
           </div>
         </div>
       </section>
@@ -165,8 +181,8 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
                 {step === 0 && (
                   <ChargerStep deal={deal} offer={offer} variant={variant.key} onVariant={setVariantKey} onSeePlans={() => setPlansOpen(true)} />
                 )}
-                {step === 1 && <HomeStep value={home} onChange={setHome} />}
-                {step >= 2 && (
+                {step >= 2 && <HomeStep value={home} onChange={setHome} />}
+                {step === 1 && (
                   <DetailsStep
                     value={details}
                     onChange={(d) => {
@@ -201,7 +217,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
               >
                 {saving ? (
                   <>
-                    <LoaderCircle className="size-5 animate-spin" /> Taking you to secure checkout…
+                    <LoaderCircle className="size-5 animate-spin" /> {step === 1 ? "Saving your details…" : "Taking you to secure checkout…"}
                   </>
                 ) : (
                   <>
@@ -212,12 +228,15 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
                 )}
               </button>
             </div>
-            {step === 1 && !canContinue && (
+            {step === 2 && !canContinue && (
               <p className="mt-2 text-xs text-muted-foreground">
                 {home.parking === "none" ? "A home charger needs off-street parking." : "Answer each question to continue."}
               </p>
             )}
-            {step === 2 && !formError && (
+            {step === 1 && !formError && (
+              <p className="mt-2 text-xs text-muted-foreground">Next, a few quick questions about your home.</p>
+            )}
+            {step === 2 && canContinue && !formError && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Next, add your installation address and pay securely by card, Apple Pay, Google Pay, Klarna or PayPal.
               </p>

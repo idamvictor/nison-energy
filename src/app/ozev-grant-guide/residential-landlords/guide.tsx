@@ -706,7 +706,11 @@ export default function ResidentialLandlordsGuide({
                 <GuideStepCard n={3} title="After Your Grant Is Approved">
                   <FeatureCards>
                     <FeatureCard icon={<SquareCheckBig />} title="Site survey">
-                      We send a virtual survey link so you can tell us about your property and any extra work.
+                      Complete our{" "}
+                      <Link href="/virtual-survey" className="font-medium text-primary-ink underline underline-offset-2">
+                        virtual survey
+                      </Link>{" "}
+                      so you can tell us about your property and any extra work.
                     </FeatureCard>
                     <FeatureCard icon={<FileText />} title="Final quote">
                       We confirm your installation cost and approved grant. The grant won&apos;t change.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
@@ -50,12 +50,23 @@ export default async function CheckoutSuccessPage({
                 : "Your payment provider is still confirming the payment — we'll email you as soon as it clears."}{" "}
               {needsSurvey ? (
                 <strong className="font-semibold text-foreground">
-                  Next, complete your virtual survey so we can book your installation.
+                  Book your installation by completing this short survey.
                 </strong>
               ) : (
                 "We'll be in touch when your order is dispatched."
               )}
             </p>
+            {needsSurvey && (
+              <Button
+                variant="cta"
+                className="gap-1.5"
+                nativeButton={false}
+                render={<Link href={`/virtual-survey?ref=${encodeURIComponent(order.reference)}`} />}
+              >
+                Complete the survey
+                <ArrowRight className="size-4" />
+              </Button>
+            )}
             <p className="max-w-sm text-sm text-muted-foreground">
               Questions?{" "}
               <a

@@ -13,7 +13,7 @@ import {
 // The client's write-up, word for word. The last point has no title.
 const ITEMS: { title?: string; body: string }[] = [
   {
-    title: "Up to 10m Doncaster EV Ultra Cable",
+    title: "Up to 10m EV Ultra Cable",
     body: "Neat surface-clipped EV Ultra 3-core power and Cat5e cable from your consumer unit to the charger.",
   },
   {
@@ -29,7 +29,7 @@ const ITEMS: { title?: string; body: string }[] = [
     body: "Full Wi-Fi commissioning, CT clamp load-balancing setup, and smart tariff pairing.",
   },
   {
-    title: "5-Year NAPIT Workmanship Warranty",
+    title: "5-Year Workmanship Warranty",
     body: "Complete peace of mind: a 5-year NAPIT workmanship guarantee alongside your manufacturer's hardware warranty.",
   },
   {

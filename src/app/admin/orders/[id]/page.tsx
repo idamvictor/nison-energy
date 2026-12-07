@@ -17,6 +17,7 @@ import { PaymentStatusBadge } from "@/components/admin/orders/payment-status-bad
 import { getOrder } from "@/lib/orders/queries";
 import { supplierOrder, supplierOrderLines } from "@/lib/orders/supplier-order";
 import { SupplierOrderCard } from "@/components/admin/orders/supplier-order-card";
+import { OrderSurveyCard } from "@/components/admin/orders/order-survey-card";
 import { getStaffEmails } from "@/lib/email/recipients";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { OrderStatus } from "@/lib/orders/types";
@@ -71,6 +72,9 @@ export default async function OrderDetailPage({
     getCurrentUser(),
   ]);
   const myEmail = me?.email.toLowerCase() ?? "";
+  const hasInstallation = order.items.some(
+    (item) => (item.options as { installation?: string } | null)?.installation === "standard",
+  );
   const defaultEmail = staffEmails.includes(myEmail) ? myEmail : (staffEmails[0] ?? "");
 
   return (
@@ -198,6 +202,8 @@ export default async function OrderDetailPage({
             staffEmails={staffEmails}
             defaultEmail={defaultEmail}
           />
+
+          {hasInstallation && <OrderSurveyCard orderId={order.id} email={order.email} />}
 
           {order.notes && (
             <Card>

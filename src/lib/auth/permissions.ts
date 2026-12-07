@@ -27,6 +27,7 @@ export type Permission =
   | "leads.edit"
   | "orders.edit"
   | "quotes.review"
+  | "surveys.review"
   | "quotes.delete"
   | "users.view"
   | "team.manage"
@@ -50,6 +51,8 @@ const PERMISSIONS: Record<Permission, TeamRole[]> = {
   "leads.edit": ALL,
   "orders.edit": ALL,
   "quotes.review": ALL,
+  // Admin ▸ Surveys: view customer home surveys, approve or ask for retakes.
+  "surveys.review": ALL,
   "quotes.delete": ADMINS,
   "users.view": ALL,
   "team.manage": ADMINS,

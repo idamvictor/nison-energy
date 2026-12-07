@@ -303,6 +303,9 @@ function ordersCta(order: OrderEmailInput, c: TemplateCopy, v: Vars): { label: s
       };
 }
 
+/** Our own virtual survey, with the order reference pre-filled. */
+const surveyLink = (reference: string) => `${PUBLIC_ORIGIN}/virtual-survey?ref=${encodeURIComponent(reference)}`;
+
 function surveyCallout(c: TemplateCopy, v: Vars): string {
   return callout(
     `<strong style="color:${INK}">${esc(plain(c.surveyTitle, v))}</strong><br>
@@ -313,7 +316,7 @@ function surveyCallout(c: TemplateCopy, v: Vars): string {
 /** Order placed without online payment (paid orders get customerInvoiceEmail). */
 export async function customerOrderConfirmation(order: OrderEmailInput, copy?: TemplateCopy): Promise<EmailContent> {
   const c = await copyFor("order-received", copy);
-  const v = { ...globalVars(), firstName: order.firstName, orderReference: order.reference };
+  const v = { ...globalVars(), firstName: order.firstName, orderReference: order.reference, surveyLink: surveyLink(order.reference) };
   const needsSurvey = includesInstallation(order.items);
   return {
     subject: plain(c.subject, v),
@@ -388,6 +391,7 @@ export async function customerInvoiceEmail(
     firstName: order.firstName,
     orderReference: order.reference,
     invoiceNumber: invoice.number,
+    surveyLink: surveyLink(order.reference),
   };
   const needsSurvey = includesInstallation(order.items);
   const fee = order.deliveryFee ?? 0;
@@ -470,7 +474,7 @@ export function staffOrderAlert(order: OrderEmailInput, opts?: { paymentMethod?:
         row(`<strong>Delivery &amp; installation address</strong><br>${esc(fullAddress(order))}`),
         includesInstallation(order.items)
           ? row(
-              "Includes installation — send the customer a virtual survey link.",
+              "Includes installation — the customer has been asked to complete the virtual survey (Admin ▸ Surveys).",
             )
           : "",
       ].join(""),
@@ -705,6 +709,95 @@ export async function welcomeEmail(input: { name: string }, copy?: TemplateCopy)
       heading: plain(c.heading, v),
       bodyHtml: [row(rich(c.paragraph1, v)), row(rich(c.paragraph2, v))].join(""),
       cta: { label: plain(c.button, v), href: `${PUBLIC_ORIGIN}/account` },
+    }),
+  };
+}
+
+// ─── Virtual home survey (/virtual-survey) ──────────────────────────────────
+
+export type SurveyEmailInput = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  /** Private resume link (absolute). */
+  surveyUrl?: string;
+  postcode?: string | null;
+  charger?: string | null;
+  photoCount?: number;
+};
+
+export async function surveyStartedEmail(s: SurveyEmailInput, copy?: TemplateCopy): Promise<EmailContent> {
+  const c = await copyFor("survey-started", copy);
+  const v = { ...globalVars(), firstName: s.firstName, surveyUrl: s.surveyUrl ?? "" };
+  return {
+    subject: plain(c.subject, v),
+    html: emailLayout({
+      heading: plain(c.heading, v),
+      bodyHtml: [row(rich(c.paragraph1, v)), row(rich(c.paragraph2, v))].join(""),
+      cta: { label: plain(c.button, v), href: s.surveyUrl ?? PUBLIC_ORIGIN },
+    }),
+  };
+}
+
+export async function surveySubmittedEmail(s: SurveyEmailInput, copy?: TemplateCopy): Promise<EmailContent> {
+  const c = await copyFor("survey-submitted", copy);
+  const v = { ...globalVars(), firstName: s.firstName, surveyUrl: s.surveyUrl ?? "" };
+  return {
+    subject: plain(c.subject, v),
+    html: emailLayout({
+      heading: plain(c.heading, v),
+      bodyHtml: [row(rich(c.paragraph1, v)), row(rich(c.paragraph2, v))].join(""),
+    }),
+  };
+}
+
+export async function surveyNeedsPhotosEmail(
+  s: SurveyEmailInput & { photos: string[]; note: string },
+  copy?: TemplateCopy,
+): Promise<EmailContent> {
+  const c = await copyFor("survey-needs-photos", copy);
+  const v = { ...globalVars(), firstName: s.firstName, surveyUrl: s.surveyUrl ?? "", photos: s.photos.join(", ") };
+  return {
+    subject: plain(c.subject, v),
+    html: emailLayout({
+      heading: plain(c.heading, v),
+      bodyHtml: [
+        row(rich(c.paragraph1, v)),
+        s.note ? callout(`<strong style="color:${INK}">Note from our engineer</strong><br>${esc(s.note)}`) : "",
+      ].join(""),
+      cta: { label: plain(c.button, v), href: s.surveyUrl ?? PUBLIC_ORIGIN },
+    }),
+  };
+}
+
+export async function surveyApprovedEmail(s: SurveyEmailInput, copy?: TemplateCopy): Promise<EmailContent> {
+  const c = await copyFor("survey-approved", copy);
+  const v = { ...globalVars(), firstName: s.firstName };
+  return {
+    subject: plain(c.subject, v),
+    html: emailLayout({
+      heading: plain(c.heading, v),
+      bodyHtml: [row(rich(c.paragraph1, v)), row(rich(c.paragraph2, v))].join(""),
+    }),
+  };
+}
+
+/** Staff: a survey was submitted and needs reviewing. */
+export function staffSurveySubmitted(s: SurveyEmailInput): EmailContent {
+  const name = `${s.firstName} ${s.lastName}`.trim();
+  return {
+    subject: `Home survey submitted — ${name}${s.postcode ? ` (${s.postcode})` : ""}`,
+    html: emailLayout({
+      heading: `New home survey from ${esc(name)}`,
+      bodyHtml: [
+        row(`<strong>Contact</strong><br>${esc(s.email)} · ${esc(s.phone)}`),
+        s.charger ? row(`<strong>Charger</strong><br>${esc(s.charger)}`) : "",
+        s.postcode ? row(`<strong>Postcode</strong><br>${esc(s.postcode)}`) : "",
+        row(`<strong>Photos</strong><br>${s.photoCount ?? 0} uploaded — review them and approve, or ask for a retake.`),
+      ].join(""),
+      cta: { label: "Review in admin", href: `${PUBLIC_ORIGIN}/admin/surveys/${s.id}` },
     }),
   };
 }

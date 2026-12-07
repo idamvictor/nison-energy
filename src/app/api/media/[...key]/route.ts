@@ -101,6 +101,8 @@ async function serveDatasheetPdf(request: Request, objectKey: string) {
   });
 }
 
+const PRIVATE_PREFIXES = ["surveys/", "quotes/"];
+
 // Public — these are the actual images shown on public blog/product pages.
 export async function GET(
   request: Request,
@@ -108,6 +110,12 @@ export async function GET(
 ) {
   const { key } = await params;
   const objectKey = key.join("/");
+
+  // Private objects (customer survey photos, quote PDFs) are only served by
+  // their own access-checked routes — never through this public proxy.
+  if (PRIVATE_PREFIXES.some((prefix) => objectKey.startsWith(prefix)) || objectKey.includes("..")) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
 
   if (objectKey.startsWith("datasheets/")) {
     if (objectKey.endsWith(".pdf")) return serveDatasheetPdf(request, objectKey);

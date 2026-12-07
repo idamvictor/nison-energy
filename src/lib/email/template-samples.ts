@@ -14,7 +14,12 @@ import {
   quoteApprovedEmail,
   quoteRejectedEmail,
   welcomeEmail,
+  surveyStartedEmail,
+  surveySubmittedEmail,
+  surveyNeedsPhotosEmail,
+  surveyApprovedEmail,
   type EmailContent,
+  type SurveyEmailInput,
   type InvoiceEmailInput,
   type LeadEmailInput,
   type OrderEmailInput,
@@ -82,6 +87,18 @@ export const sampleQuote: QuoteEmailInput & { firstName: string } = {
 };
 
 export const sampleName = "Sam";
+
+export const sampleSurvey: SurveyEmailInput = {
+  id: "sample",
+  firstName: "Sam",
+  lastName: "Taylor",
+  email: "sam@example.com",
+  phone: "07700 900123",
+  surveyUrl: "#private-survey-link-added-automatically",
+  postcode: "SW1A 1AA",
+  charger: "Ohme Home Pro",
+  photoCount: 6,
+};
 export const sampleResetUrl = "#reset-link-added-automatically";
 
 /** A guest order of products only (no installation): the other version of the order emails. */
@@ -143,6 +160,17 @@ export async function renderSample(key: string, variant: string, copy: TemplateC
       return quoteApprovedEmail(sampleQuote, copy);
     case "quote-needs-changes":
       return quoteRejectedEmail({ ...sampleQuote, rejectionReason: variant === "no-reason" ? null : sampleQuote.rejectionReason }, copy);
+    case "survey-started":
+      return surveyStartedEmail(sampleSurvey, copy);
+    case "survey-submitted":
+      return surveySubmittedEmail(sampleSurvey, copy);
+    case "survey-needs-photos":
+      return surveyNeedsPhotosEmail(
+        { ...sampleSurvey, photos: ["Consumer unit / fuse board"], note: "Please take it with the cover open so we can see the breakers." },
+        copy,
+      );
+    case "survey-approved":
+      return surveyApprovedEmail(sampleSurvey, copy);
     default:
       throw new Error(`Unknown email template "${key}"`);
   }

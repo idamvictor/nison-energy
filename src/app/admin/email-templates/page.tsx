@@ -11,7 +11,7 @@ import { getTemplateOverrides } from "@/lib/email/template-copy";
 
 export const metadata: Metadata = { title: "Email templates | Admin" };
 
-const GROUPS: TemplateGroup[] = ["Account", "Enquiries", "Orders", "Quotes"];
+const GROUPS: TemplateGroup[] = ["Account", "Enquiries", "Orders", "Quotes", "Surveys"];
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });

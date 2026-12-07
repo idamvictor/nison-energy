@@ -632,7 +632,7 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                 </Button>
                 {needsSurvey && (
                   <div className="w-full pt-2">
-                    <SurveyNextStep />
+                    <SurveyNextStep reference={reference} />
                   </div>
                 )}
               </div>

@@ -598,6 +598,27 @@ export async function deleteDocument(key: string): Promise<void> {
 }
 
 /**
+ * Customer survey photos (/virtual-survey), private under `surveys/<surveyId>/`.
+ * Never served by the public /api/media route (it refuses `surveys/`), only by
+ * /api/surveys/photos/[id], which checks the resume token or a staff session.
+ */
+export async function uploadSurveyPhoto(
+  surveyId: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
+  const ext = ALLOWED_TYPES[contentType];
+  if (!ext || contentType === "image/gif") return { ok: false, error: "Please upload a JPEG, PNG or WebP photo." };
+  if (bytes.byteLength > MAX_IMAGE_BYTES) return { ok: false, error: "That photo is too large (max 8MB)." };
+  const key = `surveys/${surveyId}/${randomUUID()}.${ext}`;
+  await s3().send(new PutObjectCommand({ Bucket: bucket(), Key: key, Body: bytes, ContentType: contentType }));
+  return { ok: true, key };
+}
+
+export const getSurveyPhotoStream = getObjectStream;
+export const deleteSurveyPhoto = deleteDocument;
+
+/**
  * Every image URL already used in one admin section — a product category's
  * card + gallery images, or blog cover images — for the "file manager"
  * picker in src/components/shared/image-upload-field.tsx, so each section

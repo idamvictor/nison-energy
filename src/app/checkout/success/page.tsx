@@ -50,7 +50,7 @@ export default async function CheckoutSuccessPage({
                 : "Your payment provider is still confirming the payment — we'll email you as soon as it clears."}{" "}
               {needsSurvey ? (
                 <strong className="font-semibold text-foreground">
-                  We&apos;ll send you a virtual survey link to book your installation.
+                  Next, complete your virtual survey so we can book your installation.
                 </strong>
               ) : (
                 "We'll be in touch when your order is dispatched."
@@ -72,7 +72,7 @@ export default async function CheckoutSuccessPage({
               Back to home
             </Button>
           </div>
-          {needsSurvey && <SurveyNextStep />}
+          {needsSurvey && <SurveyNextStep reference={order.reference} />}
         </div>
       </main>
       <SiteFooter />

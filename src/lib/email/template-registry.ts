@@ -8,7 +8,7 @@
 // Text format: {placeholder} values, **bold**, *italic*, [link text](url or
 // {placeholder}), and a line break for a new line.
 
-export type TemplateGroup = "Account" | "Enquiries" | "Orders" | "Quotes";
+export type TemplateGroup = "Account" | "Enquiries" | "Orders" | "Quotes" | "Surveys";
 
 export type TemplateField = {
   id: string;
@@ -51,7 +51,89 @@ const orderButtons = [
   button("Message us on WhatsApp", "buttonGuest", "Button (guest checkout — opens WhatsApp)"),
 ];
 
+const surveyPlaceholders = [
+  P("firstName", "Customer's first name"),
+  P("surveyUrl", "Their private link to continue the survey (use inside [text](…))"),
+];
+
 export const EMAIL_TEMPLATES: TemplateDef[] = [
+  {
+    key: "survey-started",
+    label: "Survey started",
+    group: "Surveys",
+    trigger: "A customer starts the virtual home survey (their private link to continue later)",
+    placeholders: surveyPlaceholders,
+    automatic: ["Logo and footer", "Continue button (their private link)"],
+    fields: [
+      subject("Your virtual home survey — continue any time"),
+      heading("Your survey is saved, {firstName}"),
+      para(
+        "paragraph1",
+        "Paragraph 1",
+        "Thanks for starting your virtual home survey. Everything you add is saved as you go, so you can finish it whenever suits you — on this device or another.",
+      ),
+      para(
+        "paragraph2",
+        "Paragraph 2",
+        "**Tip:** open the link on your phone to take the photos straight from your camera. The link is private to you, so please don't share it.",
+      ),
+      button("Continue my survey"),
+    ],
+  },
+  {
+    key: "survey-submitted",
+    label: "Survey submitted",
+    group: "Surveys",
+    trigger: "A customer submits their virtual home survey",
+    placeholders: surveyPlaceholders,
+    automatic: ["Logo and footer"],
+    fields: [
+      subject("We've received your home survey"),
+      heading("Thanks, {firstName} — your survey is in"),
+      para(
+        "paragraph1",
+        "Paragraph 1",
+        "Our engineers will review your photos and details, usually within 1–2 working days. If anything needs another look, we'll let you know exactly which photo to retake.",
+      ),
+      para("paragraph2", "Paragraph 2", "Once it's approved, we'll be in touch to book your installation."),
+    ],
+  },
+  {
+    key: "survey-needs-photos",
+    label: "Survey needs photos",
+    group: "Surveys",
+    trigger: "Staff ask the customer to retake one or more survey photos",
+    placeholders: [...surveyPlaceholders, P("photos", "The photos to retake (added automatically)")],
+    automatic: ["Logo and footer", "The team's note", "Continue button (their private link)"],
+    fields: [
+      subject("A quick retake for your home survey"),
+      heading("Almost there, {firstName}"),
+      para(
+        "paragraph1",
+        "Paragraph 1",
+        "We've looked through your survey and need a clearer photo of: **{photos}**. Everything else is saved — just open your survey, retake the highlighted photos and submit again.",
+      ),
+      button("Retake my photos"),
+    ],
+  },
+  {
+    key: "survey-approved",
+    label: "Survey approved",
+    group: "Surveys",
+    trigger: "Staff approve the customer's virtual home survey",
+    placeholders: [P("firstName", "Customer's first name")],
+    automatic: ["Logo and footer"],
+    fields: [
+      subject("Your home survey is approved"),
+      heading("Good news, {firstName} — your survey is approved"),
+      para(
+        "paragraph1",
+        "Paragraph 1",
+        "Our engineers have reviewed your photos and everything looks good for a standard installation. We'll be in touch shortly to book your installation date.",
+      ),
+      para("paragraph2", "Paragraph 2", "Questions in the meantime? [Message us on WhatsApp]({whatsappUrl})."),
+    ],
+  },
   {
     key: "welcome",
     label: "Welcome",
@@ -166,7 +248,11 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
     label: "Order received (pay later)",
     group: "Orders",
     trigger: "A customer places an order without paying online",
-    placeholders: [P("firstName", "Customer's first name"), P("orderReference", "Order reference")],
+    placeholders: [
+      P("firstName", "Customer's first name"),
+      P("orderReference", "Order reference"),
+      P("surveyLink", "Link to the virtual survey (order reference pre-filled)"),
+    ],
     automatic: [
       "Items, delivery and total",
       "Delivery & installation address",
@@ -191,7 +277,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       para(
         "surveyBody",
         "Survey callout text",
-        "We'll send you a virtual survey link — it takes about 5 minutes: a few photos and questions about where your charger is going. Our team reviews it before booking your installation.",
+        "It takes about 10 minutes: a few photos and questions about where your charger is going. Our team reviews it before booking your installation.\n[Start your survey →]({surveyLink})",
       ),
       ...orderButtons,
     ],
@@ -205,6 +291,7 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       P("firstName", "Customer's first name"),
       P("orderReference", "Order reference"),
       P("invoiceNumber", "Invoice number"),
+      P("surveyLink", "Link to the virtual survey (order reference pre-filled)"),
     ],
     automatic: [
       "Invoice box (number, date, payment method)",
@@ -225,11 +312,11 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
         "With installation — step 1",
         "Your order confirmation and receipt are on their way. If you can’t see them, check your spam folder.",
       ),
-      { id: "install2Title", label: "With installation — step 2 title", default: "2. We’ll arrange your survey.", plain: true },
+      { id: "install2Title", label: "With installation — step 2 title", default: "2. Complete your virtual survey.", plain: true },
       para(
         "install2Body",
         "With installation — step 2",
-        "We'll send you a virtual survey link to begin your home survey. Our engineer will review your submissions and confirm the best position for your charger and check whether any extra work is needed, so there are no surprises on the day.",
+        "[Start your virtual home survey →]({surveyLink}) It takes about 10 minutes. Our engineer will review your submissions and confirm the best position for your charger and check whether any extra work is needed, so there are no surprises on the day.",
       ),
       { id: "install3Title", label: "With installation — step 3 title", default: "3. Installation day", plain: true },
       para(

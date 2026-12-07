@@ -9,6 +9,7 @@ import { getPendingOrderCount } from "@/lib/orders/queries";
 import { getPendingQuoteCount } from "@/lib/quotes/queries";
 import { getPendingPriceReviewCount } from "@/lib/pricing-review/queries";
 import { can } from "@/lib/auth/permissions";
+import { getSubmittedSurveyCount } from "@/lib/surveys/queries";
 
 export const metadata: Metadata = {
   title: "Admin | Ocunio Energy",
@@ -25,11 +26,12 @@ export default async function AdminLayout({
   const me = await requireAdmin();
   const seesPrices = can(me.role, "prices.manage");
 
-  const [newLeadCount, pendingOrderCount, pendingQuoteCount, pendingPriceReviewCount] = await Promise.all([
+  const [newLeadCount, pendingOrderCount, pendingQuoteCount, pendingPriceReviewCount, submittedSurveyCount] = await Promise.all([
     getNewLeadCount(),
     getPendingOrderCount(),
     getPendingQuoteCount(),
     seesPrices ? getPendingPriceReviewCount() : 0,
+    can(me.role, "surveys.review") ? getSubmittedSurveyCount() : 0,
   ]);
 
   return (
@@ -39,6 +41,7 @@ export default async function AdminLayout({
         pendingOrderCount={pendingOrderCount}
         pendingQuoteCount={pendingQuoteCount}
         pendingPriceReviewCount={pendingPriceReviewCount}
+        submittedSurveyCount={submittedSurveyCount}
         role={me.role ?? "user"}
       />
       <SidebarInset>

@@ -498,3 +498,68 @@ model EmailTemplate {
   updatedAt DateTime @updatedAt
   updatedBy String?
 }
+
+/// Virtual home survey (/virtual-survey): the customer's answers + photos for a
+/// desktop survey before booking an installation. Resumed with a private token
+/// (only its SHA-256 is stored). Photos live privately in S3 under surveys/.
+enum SurveyStatus {
+  Draft
+  Submitted
+  NeedsPhotos
+  Approved
+}
+
+model Survey {
+  id           String       @id @default(cuid())
+  tokenHash    String       @unique
+  tokenExpires DateTime
+  status       SurveyStatus @default(Draft)
+
+  firstName String
+  lastName  String
+  email     String
+  phone     String
+  orderRef  String?
+  orderId   String?
+
+  charger          String?
+  chargerProductId String?
+  parking          String? // off-street | on-street | flat
+  cableRun         String? // up10 | 10to15 | 15to20 | 20to25
+  noGas            Boolean @default(false)
+  mpan             String?
+  postcode         String?
+  address          String?
+  addressLine2     String?
+  city             String?
+  notes            String?
+
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  submittedAt  DateTime?
+  userId       String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  photos SurveyPhoto[]
+
+  @@index([status])
+  @@index([email])
+  @@index([submittedAt])
+}
+
+model SurveyPhoto {
+  id        String   @id @default(cuid())
+  surveyId  String
+  survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  kind      String // consumer-unit | meter | gas-bond | water-bond | parking | additional
+  key       String // private S3 key: surveys/<surveyId>/<uuid>.jpg
+  bytes     Int
+  width     Int?
+  height    Int?
+  flagged   Boolean  @default(false) // staff asked for a retake
+  createdAt DateTime @default(now())
+
+  @@index([surveyId])
+}

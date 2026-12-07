@@ -20,6 +20,7 @@ import {
   Palette,
   SignpostBig,
   PoundSterling,
+  ClipboardCheck,
 } from "lucide-react";
 
 import {
@@ -66,6 +67,7 @@ export function AdminSidebar({
   pendingOrderCount = 0,
   pendingQuoteCount = 0,
   pendingPriceReviewCount = 0,
+  submittedSurveyCount = 0,
   role,
 }: {
   newLeadCount?: number;
@@ -73,6 +75,8 @@ export function AdminSidebar({
   pendingQuoteCount?: number;
   /** Client price-review submissions waiting for approval. */
   pendingPriceReviewCount?: number;
+  /** Virtual surveys waiting for review. */
+  submittedSurveyCount?: number;
   /** The signed-in team member's role — hides sections they can't use. */
   role: string;
 }) {
@@ -247,6 +251,21 @@ export function AdminSidebar({
                   </SidebarMenuBadge>
                 )}
               </SidebarMenuItem>
+              {can(role, "surveys.review") && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={isActive("/admin/surveys")}
+                    className={navItemClass(isActive("/admin/surveys"))}
+                    render={<Link href="/admin/surveys" />}
+                  >
+                    <ClipboardCheck />
+                    <span>Surveys</span>
+                  </SidebarMenuButton>
+                  {submittedSurveyCount > 0 && (
+                    <SidebarMenuBadge className="text-primary">{submittedSurveyCount}</SidebarMenuBadge>
+                  )}
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

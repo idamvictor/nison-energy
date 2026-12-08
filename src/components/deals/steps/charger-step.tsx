@@ -83,10 +83,7 @@ export function ChargerStep({
             </ol>
           </div>
           <div className="flex flex-col p-5 sm:p-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
-              <h3 className="font-heading text-base font-semibold text-foreground">* What&apos;s included in your Standard Installation</h3>
-              <span className="bg-success/12 px-2.5 py-1 text-xs font-semibold text-success">{deal.installPill}</span>
-            </div>
+            <h3 className="pb-3 font-heading text-base font-semibold text-foreground">* What&apos;s included in your Standard Installation</h3>
             <dl className="divide-y divide-[var(--deal-line)] border-y border-[var(--deal-line)]">
               {deal.installIncludes.map((item) => (
                 <div key={item.title} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:gap-5">
@@ -106,7 +103,7 @@ export function ChargerStep({
       {/* How it works — timeline */}
       <Reveal>
         <section className="border border-[var(--deal-line)] bg-white">
-          <SectionHead title="How your installation works" />
+          <SectionHead title="Your Installation Journey" />
           <ol className="flex snap-x snap-mandatory gap-0 overflow-x-auto px-5 pt-2 pb-6 sm:px-6 [scrollbar-width:thin]">
             {deal.process.map((p, i) => (
               <li key={p.title} className="relative w-[200px] shrink-0 snap-start pr-5 lg:w-auto lg:flex-1">

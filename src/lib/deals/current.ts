@@ -31,10 +31,9 @@ export type Deal = {
   features: string[];
   octopus: { image: string; name: string; note: string };
   dealIncludes: string[];
-  installPill: string;
   installIncludes: { title: string; body: string }[];
   installFootnote: string;
-  /** "How your installation works" — our process (our own /virtual-survey). */
+  /** "Your Installation Journey" — our process (our own /virtual-survey). */
   process: { title: string; body: string }[];
 };
 
@@ -93,7 +92,6 @@ export const CURRENT_DEAL: Deal = {
     "NICEIC & NAPIT certified installers",
     "DNO application handled",
   ],
-  installPill: "Installed nationwide in 5–7 working days",
   installIncludes: [
     {
       title: "Up to 10m EV Ultra cable",
@@ -114,12 +112,15 @@ export const CURRENT_DEAL: Deal = {
   installFootnote:
     "Every installation includes full BS 7671 electrical testing and certification, plus Wi-Fi and app configuration, so your charger is ready to use before we leave.",
   process: [
-    { title: "Order & payment", body: "Choose your charger and pay securely online, or spread it over 3 with Klarna." },
-    { title: "Virtual survey", body: "Complete our virtual survey online: a few photos of your fuse board and charger spot." },
-    { title: "Installation review", body: "Our engineers review your survey and confirm everything is standard." },
-    { title: "Installation booking", body: "We book your installation date, usually within 5–7 working days." },
-    { title: "Charger delivery", body: "Your charger and free cable bag arrive before installation day." },
-    { title: "Installation day", body: "We fit, test, certify and set up the app, so you're charging before we leave." },
+    { title: "Order & payment", body: "Select your charger and pay safely online, or split into 3 payments via Klarna" },
+    {
+      title: "Virtual survey",
+      body: "Complete your virtual survey by capturing and uploading photos of your fuse box, charger location, and other required items as directed",
+    },
+    { title: "Review", body: "Our engineers check your submission to verify that the uploaded information meets standard requirements." },
+    { title: "Charger delivery", body: "Your unit and complimentary cable bag will arrive before your fitting day." },
+    { title: "Confirmation", body: "We'll work with you to choose and confirm a suitable installation date" },
+    { title: "Installation", body: "We install, test, certify and configure the app, so you're ready to charge" },
   ],
 };
 

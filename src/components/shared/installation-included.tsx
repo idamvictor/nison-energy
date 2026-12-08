@@ -56,9 +56,7 @@ export function InstallationIncludedLink() {
         <DialogTitle className="pr-8 font-heading text-2xl leading-tight font-extrabold tracking-[-0.02em] text-foreground sm:text-3xl">
           What’s Included in Your Standard Installation
         </DialogTitle>
-        <DialogDescription className="mt-2 text-base text-muted-foreground">
-          Installed nationwide within 5–7 working days by our certified EV engineers.
-        </DialogDescription>
+        <DialogDescription className="sr-only">Everything that comes with a standard EV charger installation.</DialogDescription>
         <div className="my-6 h-px bg-border" />
         <ul className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {ITEMS.map((item) => (

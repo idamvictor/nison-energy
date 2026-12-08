@@ -17,10 +17,8 @@ import { formatCurrency } from "@/lib/currency";
 import { saleOf } from "@/lib/catalog/sale";
 import { InstallFee, SaleBadge, WasPrice } from "@/components/shared/sale-price";
 import { InstalmentsMessage } from "@/components/shared/instalments-message";
-import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
 import { SurveyCta } from "@/components/shared/survey-cta";
 import { InstallationIncludedLink } from "@/components/shared/installation-included";
-import { productMessage } from "@/lib/whatsapp";
 
 const selectClass =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -294,7 +292,6 @@ export function PurchasePanel({
         ]}
       />
       <InstalmentsMessage amount={total} className="mt-1" />
-      <WhatsAppCta message={productMessage(product.name)} label="Questions about this? Ask us on WhatsApp" className="mt-1" />
       <SurveyCta />
 
       <button

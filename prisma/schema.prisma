@@ -553,7 +553,7 @@ model SurveyPhoto {
   id        String   @id @default(cuid())
   surveyId  String
   survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
-  kind      String // consumer-unit | meter | gas-bond | water-bond | parking | additional
+  kind      String // consumer-unit | meter | gas-bond | water-bond | parking | sketch | additional
   key       String // private S3 key: surveys/<surveyId>/<uuid>.jpg
   bytes     Int
   width     Int?

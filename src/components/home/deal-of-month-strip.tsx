@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { DealCountdown } from "@/components/home/deal-countdown";
-import { CURRENT_DEAL, gbp, instalment } from "@/lib/deals/current";
+import { CURRENT_DEAL, dealPrice, gbp, instalment } from "@/lib/deals/current";
 import { getDealOffer } from "@/lib/deals/queries";
 
 /**
@@ -31,7 +31,7 @@ export async function DealOfMonthStrip() {
     <section className="bg-white px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/deals"
-        aria-label={`Deal of the Month: ${deal.title}, fully installed from ${gbp(from, true)}. See the deal.`}
+        aria-label={`Deal of the Month: ${deal.title}, fully installed from ${dealPrice(from)}. See the deal.`}
         className="group relative mx-auto block max-w-6xl overflow-hidden bg-ink text-white [clip-path:polygon(0_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]"
       >
         {/* Oversized outline numeral — texture, not content */}
@@ -64,7 +64,7 @@ export async function DealOfMonthStrip() {
 
             <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
               <p className="deal-num font-heading text-[48px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[60px]">
-                {gbp(from, true)}
+                {dealPrice(from)}
               </p>
               <div className="pb-1.5 text-sm leading-snug">
                 <p className="font-mono text-[15px] font-bold tracking-[0.1em] text-white uppercase sm:text-[17px]">Inc VAT · fully installed</p>

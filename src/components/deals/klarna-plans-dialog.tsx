@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { gbp, instalment } from "@/lib/deals/current";
+import { gbp, instalment, dealPrice } from "@/lib/deals/current";
 
 export function KlarnaPill({ className = "" }: { className?: string }) {
   return (
@@ -32,7 +32,7 @@ export function KlarnaPlansDialog({
         <DialogTitle className="mt-4 font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground">
           Pay in 3 interest-free instalments
         </DialogTitle>
-        <DialogDescription className="sr-only">Klarna payment plan for {gbp(price, true)}</DialogDescription>
+        <DialogDescription className="sr-only">Klarna payment plan for {dealPrice(price)}</DialogDescription>
         <ol className="mt-4 flex flex-col gap-2">
           {rows.map((label, i) => (
             <li

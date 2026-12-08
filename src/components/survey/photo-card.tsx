@@ -136,7 +136,9 @@ export function PhotoCard({
       <div className="relative aspect-[4/3] bg-[var(--deal-wash)] sm:aspect-auto sm:min-h-[200px]">
         {request.example ? (
           <>
-            <Image src={request.example} alt={request.exampleAlt ?? ""} fill sizes="(min-width: 640px) 240px, 100vw" className="object-cover" />
+            <Image src={request.example} alt={request.exampleAlt ?? ""} fill sizes="(min-width: 640px) 240px, 100vw"
+              className={request.example.endsWith(".svg") ? "object-contain p-3 pt-9" : "object-cover"}
+            />
             <span className="absolute top-2 left-2 bg-ink px-2 py-1 font-mono text-[10px] tracking-[0.12em] text-white uppercase">Example</span>
           </>
         ) : (
@@ -229,7 +231,7 @@ export function PhotoCard({
               type="button"
               disabled={full}
               onClick={() => cameraRef.current?.click()}
-              className="deal-press inline-flex h-11 items-center gap-2 bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
+              className="deal-press hidden h-11 items-center gap-2 bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-foreground/85 disabled:opacity-40 [@media(pointer:coarse)]:inline-flex"
             >
               <Camera className="size-4" /> {done || needsRetake ? "Take another" : "Take photo"}
             </button>
@@ -237,7 +239,7 @@ export function PhotoCard({
               type="button"
               disabled={full}
               onClick={() => fileRef.current?.click()}
-              className="deal-press inline-flex h-11 items-center gap-2 bg-white px-4 text-sm font-semibold text-foreground ring-1 ring-[var(--deal-line-strong)] ring-inset transition-colors hover:ring-foreground disabled:opacity-40"
+              className="deal-press inline-flex h-11 items-center gap-2 bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-foreground/85 disabled:opacity-40 [@media(pointer:coarse)]:bg-white [@media(pointer:coarse)]:text-foreground [@media(pointer:coarse)]:ring-1 [@media(pointer:coarse)]:ring-[var(--deal-line-strong)] [@media(pointer:coarse)]:ring-inset [@media(pointer:coarse)]:hover:ring-foreground"
             >
               <ImagePlus className="size-4" /> Upload
             </button>

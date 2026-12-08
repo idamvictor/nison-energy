@@ -61,8 +61,7 @@ function emailLayout(opts: {
             ? ""
             : `<tr><td style="padding:18px 28px;background:#f7fafb;border-top:1px solid #dbe5e9;font-size:12px;line-height:1.6;color:${MUTED}">
           Questions? Email <a href="mailto:${COMPANY.email}" style="color:${CYAN}">${COMPANY.email}</a> or
-          <a href="${whatsappUrl()}" style="color:${CYAN}">message us on WhatsApp</a>.<br>
-          ${COMPANY.legalName} trading as ${COMPANY.tradingName} · ${esc(COMPANY.registeredOffice)}
+          <a href="${whatsappUrl()}" style="color:${CYAN}">message us on WhatsApp</a>.
         </td></tr>`
         }
       </table>

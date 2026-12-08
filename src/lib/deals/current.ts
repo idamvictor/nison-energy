@@ -145,6 +145,9 @@ export type DealOffer = Partial<Record<DealVariantKey, DealVariantPrice>>;
 /** Klarna pay-in-3 instalment, rounded to the penny. */
 export const instalment = (price: number) => Math.round((price / 3) * 100) / 100;
 
+/** Advertised deal price: rounded to whole pounds (£880.60 → £881). Display only; checkout charges the exact total. */
+export const dealPrice = (n: number) => gbp(Math.round(n), false);
+
 /** £880 for whole pounds, £880.60 otherwise (or always with pence when asked). */
 export const gbp = (n: number, pence = !Number.isInteger(n)) =>
   n.toLocaleString("en-GB", {

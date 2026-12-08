@@ -372,15 +372,15 @@ function Shell({
           <div className="mt-8 flex flex-col gap-6 lg:mt-12 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <h1 className="deal-reveal font-heading text-[32px] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[60px]">
-                Get your installation confirmed, <span className="text-accent">from your sofa.</span>
+                Start Your <span className="text-accent">Virtual survey</span>
               </h1>
               <p className="deal-reveal mt-4 max-w-2xl text-[15px] leading-relaxed text-white/65 sm:text-lg" style={{ animationDelay: "80ms" }}>
-                Add a few photos and details. Our engineers carry out a desktop survey of your property before booking your installation —
-                no site visit needed.
+                Please capture the required photos and provide the requested property details. Our engineers will review the information before
+                confirming your installation date.
               </p>
             </div>
             <div className="deal-reveal flex flex-wrap gap-2 font-mono text-[11px] tracking-[0.1em] uppercase lg:justify-end" style={{ animationDelay: "160ms" }}>
-              {["~10 minutes", "5 photos", "Saves as you go"].map((chip) => (
+              {["~10 minutes", "5 photos", "Saved as you go"].map((chip) => (
                 <span key={chip} className="border border-white/20 px-2.5 py-1.5 text-white/80">
                   {chip}
                 </span>
@@ -480,7 +480,7 @@ function StepRail({
           })}
         </ol>
         <p className="mt-3 px-1 text-xs leading-relaxed text-muted-foreground">
-          Everything saves as you go. You can close this page and come back any time.
+          Your progress is saved automatically, so you can leave and return whenever you&apos;re ready.
         </p>
       </nav>
     </>
@@ -497,7 +497,7 @@ function StepHead({ n, title, body }: { n: number; title: string; body?: React.R
   );
 }
 
-// ─── 01 About you ─────────────────────────────────────────────────────────────
+// ─── 01 Details ───────────────────────────────────────────────────────────────
 
 function AboutStep({
   survey,
@@ -842,7 +842,7 @@ function PhotosStep({
       <StepHead
         n={5}
         title="Your photos"
-        body="Clear, well-lit photos let our engineers check your property without a visit. Tap “Take photo” to use your camera."
+        body="Ensure each photo is clear and taken close enough to show the object in detail. On your phone, tap Take Photo to begin the survey."
       />
 
       <div className="mb-6 border border-[var(--deal-line)] bg-[var(--deal-wash)] p-4">
@@ -863,7 +863,7 @@ function PhotosStep({
             onClick={onPhone}
             className="hidden items-center gap-1.5 text-[13px] font-semibold text-primary-ink hover:underline lg:inline-flex"
           >
-            <Smartphone className="size-4" /> Easier on your phone? Scan to continue there
+            <Smartphone className="size-4" /> Prefer to continue on your phone? Simply scan the QR code to continue.
           </button>
         </div>
         <div className="mt-3 grid gap-1" style={{ gridTemplateColumns: `repeat(${required.length}, minmax(0,1fr))` }}>
@@ -1103,16 +1103,16 @@ function HelpCard() {
     <aside className="mt-6 flex items-start gap-3 border border-[var(--deal-line)] bg-white p-4">
       <CircleHelp className="mt-0.5 size-5 shrink-0 text-primary-ink" />
       <p className="text-[13.5px] leading-snug text-muted-foreground">
-        <strong className="text-foreground">Still unsure?</strong> Can&apos;t find your consumer unit, meter or mains fuse?{" "}
+        <strong className="text-foreground">Need a hand?</strong> If you&apos;re unsure about any part of the survey,{" "}
         <a
           href={whatsappUrl("Hi Ocunio Energy 👋 I need a hand with my virtual home survey.")}
           target="_blank"
           rel="noopener noreferrer"
           className="font-semibold text-primary-ink underline underline-offset-2"
         >
-          Message us on WhatsApp
+          message us on WhatsApp
         </a>{" "}
-        and we&apos;ll help.
+        and we&apos;ll be happy to help.
       </p>
     </aside>
   );

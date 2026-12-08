@@ -14,7 +14,7 @@ import { DetailsStep, EMPTY_DETAILS, validateDetails, type DealDetails, type Det
 import { saveDealLead } from "@/lib/deals/actions";
 import { homeComplete, type HomeAnswers } from "@/lib/deals/home";
 import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
-import { STEPS, gbp, instalment, type Deal, type DealOffer, type DealVariantKey } from "@/lib/deals/current";
+import { STEPS, gbp, instalment, type Deal, type DealOffer, type DealVariantKey, dealPrice } from "@/lib/deals/current";
 import { useCart } from "@/lib/cart/store";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
 
@@ -127,7 +127,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
 
   const canContinue = step === 2 ? homeComplete(home) : true;
   const next = () => (step === 2 ? void toCheckout() : step === 1 ? void submitDetails() : go(step + 1));
-  const total = gbp(price.total, true);
+  const total = dealPrice(price.total);
   const ctaLabel = step === 2 ? `Proceed to secure payment · ${total}` : `Proceed · ${total}`;
 
   return (

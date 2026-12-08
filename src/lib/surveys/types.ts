@@ -10,7 +10,7 @@ export const SURVEY_STATUS_LABEL: Record<SurveyStatus, string> = {
   Approved: "Approved",
 };
 
-export const SURVEY_STEPS = ["About you", "Charger", "Parking", "Cable run", "Photos", "MPAN & address", "Review"] as const;
+export const SURVEY_STEPS = ["Details", "Charger", "Parking", "Cable run", "Photos", "MPAN & address", "Review"] as const;
 
 export type Parking = "off-street" | "on-street" | "flat";
 export type CableRun = "up10" | "10to20" | "over20";
@@ -46,7 +46,7 @@ export const CABLE_OPTIONS: { key: CableRun; label: string; included: boolean; n
   { key: "over20", label: "Over 20m", included: false, note: "Additional cost may apply" },
 ];
 
-export type PhotoKind = "consumer-unit" | "meter" | "gas-bond" | "water-bond" | "parking" | "additional";
+export type PhotoKind = "consumer-unit" | "meter" | "gas-bond" | "water-bond" | "parking" | "sketch" | "additional";
 
 export type PhotoRequest = {
   kind: PhotoKind;
@@ -66,7 +66,7 @@ export function photoRequests(parking: Parking | null | undefined): PhotoRequest
     {
       kind: "consumer-unit",
       title: "Consumer unit / fuse board",
-      instruction: "Take it with the lid open. Add more photos if you have more than one consumer unit.",
+      instruction: "Take the photo with the consumer unit cover open. If you have more than one consumer unit, please upload photos of each.",
       example: "/survey/examples/consumer-unit.jpg",
       exampleAlt: "Example: a consumer unit with the cover open",
       multiple: true,
@@ -75,7 +75,7 @@ export function photoRequests(parking: Parking | null | undefined): PhotoRequest
     {
       kind: "meter",
       title: "Electric meter & mains fuse",
-      instruction: "Include the electric meter and the main (cut-out) fuse in the same photo.",
+      instruction: "Please include both the electricity meter and the main incoming fuse (cut-out) in the same photo.",
       example: "/survey/examples/meter.jpg",
       exampleAlt: "Example: an electric meter with the mains fuse below it",
       multiple: true,
@@ -84,7 +84,7 @@ export function photoRequests(parking: Parking | null | undefined): PhotoRequest
     {
       kind: "gas-bond",
       title: "Gas meter earth bond",
-      instruction: "Your gas meter showing the earth connection (green & yellow cable) clamped to the pipe.",
+      instruction: "Photograph your gas meter, ensuring the earth bonding connection (green-and-yellow cable) clamped to the gas pipe is clearly visible.",
       example: "/survey/examples/gas-bond.jpg",
       exampleAlt: "Example: a green and yellow earth cable clamped to a gas pipe",
       multiple: true,
@@ -93,7 +93,7 @@ export function photoRequests(parking: Parking | null | undefined): PhotoRequest
     {
       kind: "water-bond",
       title: "Water earth bond",
-      instruction: "Your water stop cock showing the earth connection (green & yellow cable) clamped to the pipe.",
+      instruction: "Photograph your water stopcock, ensuring the earth bonding connection (green-and-yellow cable) clamped to the water pipe is clearly visible.",
       example: "/survey/examples/water-bond.jpg",
       exampleAlt: "Example: an earth clamp on the water pipe by the stop cock",
       multiple: true,
@@ -103,24 +103,34 @@ export function photoRequests(parking: Parking | null | undefined): PhotoRequest
       kind: "parking",
       title: onStreet ? "Property, on-street parking & charger spot" : "Off-road parking & charger spot",
       instruction: onStreet
-        ? "Your property and the on-street parking space, showing where you'd like the charger."
-        : "Your driveway or parking space, showing where you'd like the charger fitted.",
+        ? "Photograph your property and the on-street parking space, clearly showing where you would like the EV charger installed."
+        : "Photograph your driveway or parking space, clearly showing where you would like the EV charger installed.",
       example: onStreet ? "/survey/examples/on-street.jpg" : "/survey/examples/off-street.jpg",
       exampleAlt: onStreet ? "Example: on-street parking next to a house" : "Example: a private driveway at the front of a house",
       multiple: true,
       required: true,
     },
     {
+      kind: "sketch",
+      title: "Sketch your property from above",
+      instruction:
+        "Draw a simple box for the house, then mark the front door, fuse board, meter and where you'd like the charger outside. Add rough distances if you can. Pen and paper is fine.",
+      example: "/survey/examples/sketch.svg",
+      exampleAlt: "Example: a hand-drawn plan of a house showing the fuse board, meter, front door and charger spot about 8m away",
+      multiple: true,
+      required: false,
+    },
+    {
       kind: "additional",
       title: "Anything else (optional)",
-      instruction: "Anything that might help: the cable route, the wall, a garage, a second board…",
+      instruction: "Please upload any additional photos or a simple sketch showing the proposed cable route.",
       multiple: true,
       required: false,
     },
   ];
 }
 
-export const PHOTO_KINDS: PhotoKind[] = ["consumer-unit", "meter", "gas-bond", "water-bond", "parking", "additional"];
+export const PHOTO_KINDS: PhotoKind[] = ["consumer-unit", "meter", "gas-bond", "water-bond", "parking", "sketch", "additional"];
 export const MAX_PHOTOS_PER_KIND = 8;
 export const MAX_PHOTOS_PER_SURVEY = 40;
 

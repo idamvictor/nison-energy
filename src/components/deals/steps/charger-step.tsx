@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { Reveal } from "@/components/shared/reveal";
 import { useCountUp } from "@/components/deals/deal-ui";
 import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
-import { gbp, instalment, type Deal, type DealOffer, type DealVariantKey } from "@/lib/deals/current";
+import { gbp, instalment, type Deal, type DealOffer, type DealVariantKey, dealPrice } from "@/lib/deals/current";
 import { cn } from "@/lib/utils";
 
 /**
@@ -70,7 +70,7 @@ export function ChargerStep({
           <div className="flex flex-col gap-4 bg-ink p-5 text-white sm:p-6">
             <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">What&apos;s the deal</h2>
             <p className="deal-num font-heading text-[36px] leading-none font-bold tracking-[-0.03em] text-accent">
-              {gbp(price, true)}
+              {dealPrice(price)}
               <span className="mt-1.5 block text-[12px] font-bold tracking-[0.08em] text-white/70">INC VAT INSTALLED</span>
             </p>
             <ol className="flex flex-col border-t border-white/15">
@@ -152,7 +152,7 @@ function Showcase({
   onSeePlans: () => void;
   price: number;
 }) {
-  const [priceRef, shown] = useCountUp<HTMLDivElement>(price);
+  const [priceRef, shown] = useCountUp<HTMLDivElement>(Math.round(price));
   const variants = deal.variants.filter((v) => offer[v.key]);
   const current = variants.find((v) => v.key === variant) ?? variants[0];
 
@@ -227,7 +227,7 @@ function Showcase({
         {/* Single price panel */}
         <div ref={priceRef} className="flex flex-col gap-1 border-t-4 border-accent bg-[var(--deal-wash)] px-4 py-4">
           <div className="deal-num font-heading text-[52px] leading-none font-bold tracking-[-0.03em] text-foreground sm:text-[58px]">
-            {gbp(shown, true)}
+            {dealPrice(shown)}
           </div>
           <div className="text-[13px] font-bold tracking-[0.06em] text-foreground/75 uppercase">Inc VAT · Fully installed</div>
           <div className="mt-2 text-[13px] leading-relaxed">

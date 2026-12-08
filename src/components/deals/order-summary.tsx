@@ -5,7 +5,7 @@ import Image from "next/image";
 import { BadgeCheck, ChevronUp, Gift, Headset, ShieldCheck, X } from "lucide-react";
 
 import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
-import { gbp, instalment, type Deal, type DealVariant } from "@/lib/deals/current";
+import { gbp, instalment, type Deal, type DealVariant, dealPrice } from "@/lib/deals/current";
 import { useCompareBarOffset } from "@/lib/compare-bar-offset";
 
 const TRUST = [
@@ -34,7 +34,7 @@ function SummaryBody({ deal, variant, price }: { deal: Deal; variant: DealVarian
         <div className="flex items-baseline gap-2">
           <span className="text-muted-foreground">Charger + standard installation</span>
           <span aria-hidden className="flex-1 border-b border-dotted border-[var(--deal-line-strong)]" />
-          <span className="deal-num font-semibold">{gbp(price, true)}</span>
+          <span className="deal-num font-semibold">{dealPrice(price)}</span>
         </div>
         <div className="flex items-baseline gap-2">
           <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -49,7 +49,7 @@ function SummaryBody({ deal, variant, price }: { deal: Deal; variant: DealVarian
         <div>
           <p className="text-xs text-muted-foreground">Total, inc VAT</p>
           <p key={price} className="deal-num deal-value-change font-heading text-[34px] leading-none font-bold tracking-[-0.03em] text-foreground">
-            {gbp(price, true)}
+            {dealPrice(price)}
           </p>
         </div>
         <p className="text-right text-xs leading-snug text-muted-foreground">
@@ -107,7 +107,7 @@ export function OrderSummary({ deal, variant, price }: { deal: Deal; variant: De
         <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center justify-between gap-3 text-left">
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold text-foreground">VCHRGD Seven {variant.name}</span>
-            <span className="deal-num font-heading text-xl font-bold text-foreground">{gbp(price, true)}</span>
+            <span className="deal-num font-heading text-xl font-bold text-foreground">{dealPrice(price)}</span>
           </span>
           <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary-ink">
             View summary <ChevronUp className="size-4" />

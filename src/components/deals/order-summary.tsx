@@ -30,20 +30,22 @@ function SummaryBody({ deal, variant, price }: { deal: Deal; variant: DealVarian
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 border-t border-[var(--deal-line)] pt-4 text-[13.5px]">
-        <div className="flex justify-between">
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-dashed border-[var(--deal-line-strong)] pt-4 text-[13.5px]">
+        <div className="flex items-baseline gap-2">
           <span className="text-muted-foreground">Charger + standard installation</span>
+          <span aria-hidden className="flex-1 border-b border-dotted border-[var(--deal-line-strong)]" />
           <span className="deal-num font-semibold">{gbp(price, true)}</span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex items-baseline gap-2">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Gift className="size-3.5 text-accent" /> {deal.gift.name}
           </span>
+          <span aria-hidden className="flex-1 border-b border-dotted border-[var(--deal-line-strong)]" />
           <span className="font-semibold text-success">FREE</span>
         </div>
       </div>
 
-      <div className="mt-4 flex items-end justify-between border-t border-[var(--deal-line)] pt-4">
+      <div className="mt-4 flex items-end justify-between border-2 border-foreground p-3">
         <div>
           <p className="text-xs text-muted-foreground">Total, inc VAT</p>
           <p key={price} className="deal-num deal-value-change font-heading text-[34px] leading-none font-bold tracking-[-0.03em] text-foreground">
@@ -57,9 +59,9 @@ function SummaryBody({ deal, variant, price }: { deal: Deal; variant: DealVarian
         </p>
       </div>
 
-      <ul className="mt-4 grid gap-2 border-t border-[var(--deal-line)] pt-4">
+      <ul className="mt-4 grid grid-cols-2 gap-px bg-[var(--deal-line)] ring-1 ring-[var(--deal-line)]">
         {TRUST.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2 text-[13px] text-foreground/80">
+          <li key={label} className="flex items-start gap-1.5 bg-white p-2.5 text-[12px] leading-snug text-foreground/80">
             <Icon className="size-4 shrink-0 text-success" />
             {label}
           </li>
@@ -90,9 +92,13 @@ export function OrderSummary({ deal, variant, price }: { deal: Deal; variant: De
   return (
     <>
       <aside className="hidden lg:sticky lg:top-24 lg:block">
-        <div className="border border-[var(--deal-line)] bg-white p-5">
-          <p className="mb-4 font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">Order summary</p>
-          <SummaryBody deal={deal} variant={variant} price={price} />
+        <div className="border border-[var(--deal-line)] bg-white">
+          <p className="flex items-center justify-between bg-ink px-5 py-3 font-mono text-[11px] tracking-[0.12em] text-white uppercase">
+            Your order <span className="text-accent">{deal.badge}</span>
+          </p>
+          <div className="p-5">
+            <SummaryBody deal={deal} variant={variant} price={price} />
+          </div>
         </div>
       </aside>
 

@@ -5,8 +5,9 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * 01 Charger · 02 Your home · 03 Details · 04 Payment — square numbered markers
- * joined by a line that fills as you progress. Finished steps can be revisited.
+ * 01 Charger · 02 Details · 03 Your home · 04 Payment — a segmented bar of
+ * flat blocks; an orange rule slides under the active block. Finished steps
+ * can be revisited.
  */
 export function StepIndicator({
   steps,
@@ -22,60 +23,44 @@ export function StepIndicator({
 }) {
   const dark = tone === "dark";
   return (
-    <nav aria-label="Checkout progress" className="mx-auto max-w-[920px]">
-      <ol className="flex items-start">
+    <nav aria-label="Checkout progress">
+      <ol className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((label, i) => {
           const done = i < current;
           const active = i === current;
           return (
-            <li key={label} className="relative flex flex-1 flex-col items-center">
-              {i > 0 && (
-                <span aria-hidden className={`absolute top-4 right-1/2 h-0.5 w-full -translate-y-1/2 overflow-hidden ${dark ? "bg-white/15" : "bg-[var(--deal-line)]"}`}>
-                  <span
-                    className={cn("deal-progress-fill block h-full", dark ? "bg-accent" : "bg-foreground")}
-                    style={{ transform: `scaleX(${i <= current ? 1 : 0})` }}
-                  />
-                </span>
-              )}
+            <li key={label}>
               <button
                 type="button"
                 disabled={!done}
                 onClick={() => onGo(i)}
                 aria-current={active ? "step" : undefined}
-                className="group relative z-10 flex min-h-11 flex-col items-center gap-2 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink"
+                className={cn(
+                  "flex h-12 w-full items-center gap-2 px-2.5 text-left transition-[background-color,color,box-shadow] duration-300 ease-[var(--ease-reveal)] disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink sm:h-14 sm:gap-3 sm:px-4",
+                  active && (dark ? "bg-white text-ink" : "bg-foreground text-background"),
+                  done && "bg-accent text-accent-foreground hover:bg-accent-strong",
+                  !active &&
+                    !done &&
+                    (dark ? "text-white/50 ring-1 ring-white/20 ring-inset" : "text-muted-foreground ring-1 ring-[var(--deal-line-strong)] ring-inset"),
+                )}
               >
-                <span
-                  className={cn(
-                    "deal-num grid size-8 place-items-center font-mono text-[13px] transition-[background-color,color,box-shadow] duration-300 ease-[var(--ease-reveal)]",
-                    active && (dark ? "bg-white text-ink ring-4 ring-white/15" : "bg-foreground text-background ring-4 ring-foreground/15"),
-                    done && "bg-accent text-accent-foreground group-hover:bg-accent-strong",
-                    !active &&
-                      !done &&
-                      (dark
-                        ? "bg-transparent text-white/60 ring-1 ring-white/30 ring-inset"
-                        : "bg-white text-muted-foreground ring-1 ring-inset ring-[var(--deal-line-strong)]"),
-                  )}
-                >
+                <span className="deal-num shrink-0 font-mono text-[12px] font-bold sm:text-[13px]">
                   {done ? <Check key="d" className="deal-check-in size-4" strokeWidth={3} /> : String(i + 1).padStart(2, "0")}
                 </span>
-                <span
-                  className={cn(
-                    "font-mono text-[11px] tracking-[0.08em] uppercase sm:text-xs",
-                    dark
-                      ? active || done
-                        ? "text-white"
-                        : "text-white/55"
-                      : active || done
-                        ? "text-foreground"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {label}
-                </span>
+                <span className="truncate font-mono text-[10.5px] tracking-[0.08em] uppercase sm:text-xs">{label}</span>
               </button>
             </li>
           );
         })}
+        {/* Sliding rule under the active block */}
+        <span
+          aria-hidden
+          className="absolute -bottom-2 left-0 h-[3px] bg-accent transition-transform duration-500 ease-[var(--ease-reveal)]"
+          style={{
+            width: `calc((100% - ${(steps.length - 1) * 0.25}rem) / ${steps.length})`,
+            transform: `translateX(calc(${Math.min(current, steps.length - 1)} * (100% + 0.25rem)))`,
+          }}
+        />
       </ol>
     </nav>
   );

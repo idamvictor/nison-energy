@@ -82,7 +82,6 @@ const navLinks: NavLink[] = [
     ],
   },
   { href: "/solar-panels", label: "Solar Panels" },
-  { href: "/about-us", label: "About Us" },
   { href: "/ozev-grants", label: "OZEV Grants" },
 ];
 
@@ -152,7 +151,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        {/* Eight items incl. two dropdowns: from 1360px they fit on one line beside
+        {/* Seven items incl. two dropdowns: from 1360px they fit on one line beside
             the logo and actions; narrower screens use the menu button. */}
         <nav className="hidden items-center gap-3 min-[1360px]:flex min-[1440px]:gap-4">
           {navLinks.map((link) => {

@@ -88,8 +88,8 @@ export function ChoiceTile({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "deal-press group relative flex min-h-14 w-full items-center gap-3 bg-white px-4 py-3 text-left ring-1 ring-inset transition-[box-shadow,background-color] duration-300 ease-[var(--ease-reveal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
-        selected ? "bg-secondary/40 ring-2 ring-foreground" : "ring-[var(--deal-line-strong)] hover:ring-foreground/40",
+        "deal-press group relative flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-[box-shadow,background-color] duration-300 ease-[var(--ease-reveal)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
+        selected ? "bg-secondary/40 shadow-[inset_4px_0_0_var(--accent)]" : "bg-white hover:bg-[var(--deal-wash)]",
         className,
       )}
     >
@@ -135,7 +135,13 @@ export function Question({
       )}
       <legend className={cn("text-[15px] font-semibold text-foreground", description ? "mb-1" : "mb-3")}>{label}</legend>
       {description && <div className="mb-3 flex flex-col gap-1 text-[13.5px] leading-snug text-muted-foreground">{description}</div>}
-      <div role="radiogroup" aria-label={label} className={cn("grid gap-2.5", columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      {/* List-group rows (columns kept for API compatibility; rows always stack) */}
+      <div
+        role="radiogroup"
+        aria-label={label}
+        data-columns={columns}
+        className="flex flex-col divide-y divide-[var(--deal-line)] border border-[var(--deal-line-strong)]"
+      >
         {children}
       </div>
       {note}

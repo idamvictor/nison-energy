@@ -4,12 +4,15 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 
 import { Reveal } from "@/components/shared/reveal";
-import { Panel, TickMark, useCountUp } from "@/components/deals/deal-ui";
+import { useCountUp } from "@/components/deals/deal-ui";
 import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
-import { gbp, instalment, type Deal, type DealOffer, type DealVariant, type DealVariantKey } from "@/lib/deals/current";
+import { gbp, instalment, type Deal, type DealOffer, type DealVariantKey } from "@/lib/deals/current";
 import { cn } from "@/lib/utils";
 
-/** Step 01 — the deal itself: both chargers, the gift, features and what's included. */
+/**
+ * Step 01 — the deal itself: one product stage + a stacked variant selector,
+ * then the gift, a spec grid, the deal / installation split and a timeline.
+ */
 export function ChargerStep({
   deal,
   offer,
@@ -24,242 +27,256 @@ export function ChargerStep({
   onVariant: (key: DealVariantKey) => void;
   onSeePlans: () => void;
 }) {
-  return (
-    <div className="flex flex-col gap-5">
-      {/* The two chargers */}
-      <div role="radiogroup" aria-label="Choose your charger" className="grid gap-8 sm:grid-cols-2 sm:gap-6 xl:gap-8">
-        {deal.variants.filter((v) => offer[v.key]).map((v, i) => (
-          <VariantCard
-            key={v.key}
-            deal={deal}
-            price={offer[v.key]!.total}
-            v={v}
-            index={i}
-            selected={variant === v.key}
-            onSelect={() => onVariant(v.key)}
-            onSeePlans={onSeePlans}
-          />
-        ))}
-      </div>
+  const variants = deal.variants.filter((v) => offer[v.key]);
+  const current = variants.find((v) => v.key === variant) ?? variants[0];
+  const price = offer[current.key]!.total;
 
-      {/* Free gift */}
+  return (
+    <div className="flex flex-col gap-6">
+      <Showcase deal={deal} offer={offer} variant={current.key} onVariant={onVariant} onSeePlans={onSeePlans} price={price} />
+
       <Reveal>
-        <GiftBanner deal={deal} />
+        <GiftTile deal={deal} />
       </Reveal>
 
-      {/* Both chargers feature */}
+      {/* Both chargers feature — spec sheet */}
       <Reveal>
-        <Panel title="Both chargers feature">
-          <ul className="grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
-            {deal.features.map((f) => (
-              <li key={f} className="flex items-start gap-2.5 text-[13.5px] leading-snug text-foreground/85">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} />
+        <section className="border border-[var(--deal-line)] bg-white">
+          <SectionHead title="Both chargers feature" />
+          <ul className="grid sm:grid-cols-2 xl:grid-cols-3">
+            {deal.features.map((f, i) => (
+              <li
+                key={f}
+                className="flex items-start gap-3 border-t border-[var(--deal-line)] px-5 py-3.5 text-[13.5px] leading-snug text-foreground/85 sm:border-r"
+              >
+                <span className="deal-num font-mono text-[11px] text-primary-ink">{String(i + 1).padStart(2, "0")}</span>
                 {f}
               </li>
             ))}
+            <li className="flex items-center gap-3 border-t border-[var(--deal-line)] bg-[var(--deal-wash)] px-5 py-3 sm:border-r">
+              <Image src={deal.octopus.image} alt="Octopus Energy logo" width={252} height={148} className="h-7 w-auto bg-white" />
+              <span className="text-xs leading-tight">
+                <strong className="block text-foreground">{deal.octopus.name}</strong>
+                <span className="text-muted-foreground">{deal.octopus.note}</span>
+              </span>
+            </li>
           </ul>
-          <div className="mt-4 inline-flex items-center gap-3 border border-[var(--deal-line)] bg-[var(--deal-wash)] px-3.5 py-2.5">
-            <Image src={deal.octopus.image} alt="Octopus Energy logo" width={252} height={148} className="h-7 w-auto bg-white" />
-            <span className="text-xs leading-tight">
-              <strong className="block text-foreground">{deal.octopus.name}</strong>
-              <span className="text-muted-foreground">{deal.octopus.note}</span>
-            </span>
-          </div>
-        </Panel>
+        </section>
       </Reveal>
 
-      {/* What's the deal + standard installation */}
+      {/* What's the deal | Standard installation */}
       <Reveal>
-        <section className="border border-[var(--deal-line)] bg-white">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 bg-secondary/60 px-5 py-4 sm:px-6">
-            <div>
-              <h2 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground">What&apos;s the deal</h2>
-              <p className="deal-num font-heading text-[32px] leading-tight font-bold tracking-[-0.03em] text-foreground">
-                {gbp(offer[variant]?.total ?? 0, true)} <span className="text-[13px] font-bold tracking-normal text-foreground/70">INC VAT INSTALLED</span>
-              </p>
-            </div>
-            <ul className="grid flex-[1_1_360px] gap-x-4 gap-y-1.5 text-[13.5px] font-medium text-foreground sm:grid-cols-2">
-              {deal.dealIncludes.map((item) => (
-                <li key={item} className="flex items-center gap-1.5">
-                  <Check className="size-4 shrink-0 text-success" strokeWidth={3} />
+        <section className="grid border border-[var(--deal-line)] bg-white md:grid-cols-[minmax(0,300px)_1fr]">
+          <div className="flex flex-col gap-4 bg-ink p-5 text-white sm:p-6">
+            <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">What&apos;s the deal</h2>
+            <p className="deal-num font-heading text-[36px] leading-none font-bold tracking-[-0.03em] text-accent">
+              {gbp(price, true)}
+              <span className="mt-1.5 block text-[12px] font-bold tracking-[0.08em] text-white/70">INC VAT INSTALLED</span>
+            </p>
+            <ol className="flex flex-col border-t border-white/15">
+              {deal.dealIncludes.map((item, i) => (
+                <li key={item} className="flex items-center gap-3 border-b border-white/10 py-2.5 text-[13.5px] font-medium">
+                  <span className="deal-num font-mono text-[11px] text-accent">{String(i + 1).padStart(2, "0")}</span>
                   {item}
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
-          <div className="flex flex-col gap-4 px-5 py-5 sm:px-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-col p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
               <h3 className="font-heading text-base font-semibold text-foreground">* What&apos;s included in your Standard Installation</h3>
               <span className="bg-success/12 px-2.5 py-1 text-xs font-semibold text-success">{deal.installPill}</span>
             </div>
-            <div className="grid gap-x-5 gap-y-3.5 sm:grid-cols-2">
+            <dl className="divide-y divide-[var(--deal-line)] border-y border-[var(--deal-line)]">
               {deal.installIncludes.map((item) => (
-                <div key={item.title} className="flex items-start gap-2.5">
-                  <TickMark />
-                  <div className="text-[12.5px] leading-snug text-muted-foreground">
-                    <strong className="block text-[13.5px] text-foreground">{item.title}</strong>
-                    {item.body}
-                  </div>
+                <div key={item.title} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:gap-5">
+                  <dt className="flex items-start gap-2 text-[13.5px] font-semibold text-foreground">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} />
+                    {item.title}
+                  </dt>
+                  <dd className="text-[12.5px] leading-snug text-muted-foreground">{item.body}</dd>
                 </div>
               ))}
-            </div>
-            <p className="border-t border-[var(--deal-line)] pt-3 text-xs text-muted-foreground">{deal.installFootnote}</p>
+            </dl>
+            <p className="pt-3 text-xs text-muted-foreground">{deal.installFootnote}</p>
           </div>
         </section>
       </Reveal>
 
-      {/* How it works */}
+      {/* How it works — timeline */}
       <Reveal>
-        <Panel title="How your installation works">
-          <ol className="relative grid gap-4 sm:grid-cols-2 sm:gap-x-6">
+        <section className="border border-[var(--deal-line)] bg-white">
+          <SectionHead title="How your installation works" />
+          <ol className="flex snap-x snap-mandatory gap-0 overflow-x-auto px-5 pt-2 pb-6 sm:px-6 [scrollbar-width:thin]">
             {deal.process.map((p, i) => (
-              <li key={p.title} className="flex gap-3">
-                <span className="deal-num grid size-8 shrink-0 place-items-center bg-foreground font-mono text-xs text-background">
+              <li key={p.title} className="relative w-[200px] shrink-0 snap-start pr-5 lg:w-auto lg:flex-1">
+                {i < deal.process.length - 1 && (
+                  <span aria-hidden className="absolute top-4 left-8 right-0 h-px bg-[var(--deal-line-strong)]" />
+                )}
+                <span className="deal-num relative grid size-8 place-items-center bg-foreground font-mono text-xs text-background">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[13px] leading-snug text-muted-foreground">
-                  <strong className="block text-[14px] text-foreground">{p.title}</strong>
-                  {p.body}
-                </span>
+                <strong className="mt-3 block text-[14px] leading-snug text-foreground">{p.title}</strong>
+                <span className="mt-1 block text-[12.5px] leading-snug text-muted-foreground">{p.body}</span>
               </li>
             ))}
           </ol>
-        </Panel>
+        </section>
       </Reveal>
     </div>
   );
 }
 
-function VariantCard({
-  deal,
-  price,
-  v,
-  index,
-  selected,
-  onSelect,
-  onSeePlans,
-}: {
-  deal: Deal;
-  price: number;
-  v: DealVariant;
-  index: number;
-  selected: boolean;
-  onSelect: () => void;
-  onSeePlans: () => void;
-}) {
-  const [priceRef, shown] = useCountUp<HTMLDivElement>(price);
+function SectionHead({ title }: { title: string }) {
   return (
-    <div
-      role="radio"
-      aria-checked={selected}
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-      className={cn(
-        "deal-press deal-reveal group relative flex cursor-pointer flex-col gap-3 bg-white p-3 ring-inset transition-[box-shadow] duration-300 ease-[var(--ease-reveal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink sm:p-4",
-        selected ? "ring-2 ring-foreground shadow-[0_18px_40px_-24px_rgb(0_0_0/0.45)]" : "ring-1 ring-[var(--deal-line-strong)] hover:ring-foreground/40",
-      )}
-      style={{ animationDelay: `${120 + index * 90}ms` }}
-    >
-      <div className="flex items-center justify-between">
-        <span className="bg-foreground px-2 py-1 text-[11px] font-bold tracking-[0.06em] text-background uppercase">{v.chip}</span>
-        <span className="text-[11.5px] text-muted-foreground">
-          SKU: <strong className="font-mono text-foreground">{v.sku}</strong>
-        </span>
-      </div>
-
-      <div className="relative grid h-72 place-items-center bg-[var(--deal-wash)] sm:h-80 xl:h-[22rem]">
-        <Image
-          src={v.image}
-          alt={v.imageAlt}
-          width={600}
-          height={780}
-          sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 90vw"
-          className="h-[86%] w-auto object-contain transition-transform duration-700 ease-[var(--ease-reveal)] group-hover:scale-[1.04]"
-        />
-        {/* Top pick sticker — overhangs the image corner */}
-        <div
-          className="deal-float absolute -top-4 -left-4 z-10 flex size-[84px] sm:size-[96px] flex-col items-center justify-center rounded-full border-2 border-dashed border-foreground bg-accent text-center leading-[1.05] text-foreground shadow-[0_0_0_4px_var(--accent),0_10px_20px_rgb(15_23_42/0.25)]"
-          style={{ ["--rot" as string]: "-12deg", transform: "rotate(-12deg)" }}
-        >
-          <span className="text-[9px] font-extrabold tracking-[0.08em] sm:text-[10px]">{deal.month.toUpperCase()}&apos;S</span>
-          <span className="my-0.5 font-heading text-lg leading-none font-bold sm:text-xl">TOP</span>
-          <span className="text-[11px] font-extrabold tracking-[0.14em] sm:text-xs">PICK</span>
-        </div>
-        {/* Free bag tag */}
-        <div className="absolute right-2 bottom-2 flex rotate-[5deg] items-center gap-1.5 bg-white py-1.5 pr-2 pl-1.5 shadow-[0_10px_24px_rgb(15_23_42/0.18)] transition-transform duration-500 group-hover:rotate-0">
-          <Image src={deal.gift.image} alt="" width={46} height={58} className="h-12 w-auto object-contain" />
-          <span className="flex flex-col leading-tight">
-            <span className="bg-accent px-1.5 py-0.5 text-[11px] font-extrabold text-accent-foreground">FREE</span>
-            <span className="mt-0.5 text-[11px] font-semibold text-foreground/75">{gbp(deal.gift.worth)} bag</span>
-          </span>
-        </div>
-        {/* Selected marker */}
-        <span
-          className={cn(
-            "absolute top-2 right-2 grid size-7 place-items-center ring-1 ring-inset transition-colors",
-            selected ? "bg-foreground text-background ring-foreground" : "bg-white ring-[var(--deal-line-strong)]",
-          )}
-        >
-          {selected && <Check key="on" className="deal-check-in size-4" strokeWidth={3} />}
-        </span>
-      </div>
-
-      <div className="text-center">
-        <strong className="block font-heading text-lg text-foreground">{v.name}</strong>
-        <span className="text-[13px] text-muted-foreground">{v.sub}</span>
-      </div>
-
-      <div ref={priceRef} className="deal-shine bg-foreground px-3 py-3.5 text-center text-background">
-        <div className="deal-num font-heading text-[58px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[64px]">
-          {gbp(shown, true)}
-        </div>
-        <div className="mt-1.5 text-[13px] font-bold tracking-[0.06em] uppercase">Inc VAT · Fully installed</div>
-      </div>
-
-      <div className="text-center text-[13px] leading-relaxed">
-        3 interest-free payments of <strong className="deal-num">{gbp(instalment(price), true)}</strong> with <KlarnaPill />{" "}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSeePlans();
-          }}
-          className="font-bold text-foreground underline decoration-dotted underline-offset-4 hover:text-primary-ink"
-        >
-          See plans
-        </button>
-        <br />
-        <span className="text-[11.5px] text-muted-foreground">18+, T&amp;Cs apply. Credit subject to status.</span>
-      </div>
+    <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+      <span aria-hidden className="h-4 w-1 bg-accent" />
+      <h2 className="font-heading text-lg font-semibold tracking-[-0.02em] text-foreground sm:text-xl">{title}</h2>
     </div>
   );
 }
 
-function GiftBanner({ deal }: { deal: Deal }) {
+/** Big stage for the chosen charger + stacked selector and a single price panel. */
+function Showcase({
+  deal,
+  offer,
+  variant,
+  onVariant,
+  onSeePlans,
+  price,
+}: {
+  deal: Deal;
+  offer: DealOffer;
+  variant: DealVariantKey;
+  onVariant: (key: DealVariantKey) => void;
+  onSeePlans: () => void;
+  price: number;
+}) {
+  const [priceRef, shown] = useCountUp<HTMLDivElement>(price);
+  const variants = deal.variants.filter((v) => offer[v.key]);
+  const current = variants.find((v) => v.key === variant) ?? variants[0];
+
   return (
-    <section className="relative mt-8 flex min-h-[200px] items-center bg-foreground p-6 pr-6 text-background sm:pr-[230px]">
-      <div className="flex max-w-md flex-col gap-1.5">
-        <span className="text-xs font-extrabold tracking-[0.12em] text-accent uppercase">{deal.gift.eyebrow}</span>
-        <strong className="font-heading text-[26px] leading-[1.1] sm:text-[32px]">{deal.gift.title}</strong>
-        <span className="text-[15px] leading-snug text-background/70">{deal.gift.body}</span>
+    <section className="deal-reveal grid border border-[var(--deal-line)] bg-white md:grid-cols-[1.1fr_1fr]">
+      {/* Stage */}
+      <div className="relative min-h-[320px] overflow-hidden bg-[var(--deal-wash)] sm:min-h-[420px]">
+        {/* Vertical edge tab */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center bg-accent text-accent-foreground sm:w-10">
+          <span className="rotate-180 font-mono text-[11px] font-extrabold tracking-[0.2em] whitespace-nowrap uppercase [writing-mode:vertical-rl] sm:text-xs">
+            {deal.badge}
+          </span>
+        </div>
+        <div key={current.key} className="deal-reveal absolute inset-0 left-9 grid place-items-center p-6 sm:left-10">
+          <Image
+            src={current.image}
+            alt={current.imageAlt}
+            width={600}
+            height={780}
+            sizes="(min-width: 768px) 420px, 80vw"
+            className="h-[300px] w-auto object-contain mix-blend-multiply sm:h-[380px]"
+            priority
+          />
+        </div>
+        <span className="absolute right-3 bottom-3 font-mono text-[11px] text-muted-foreground">
+          SKU <strong className="text-foreground">{current.sku}</strong>
+        </span>
       </div>
-      <div className="deal-float absolute -top-8 right-7 hidden w-44 bg-white p-2.5 pb-3 text-center shadow-[0_18px_40px_rgb(0_0_0/0.45)] sm:block" style={{ ["--rot" as string]: "6deg", transform: "rotate(6deg)" }}>
-        <Image src={deal.gift.image} alt="Black EV charging cable bag with lime trim" width={400} height={460} className="mx-auto h-[170px] w-auto object-contain" />
-        <span className="text-xs font-bold text-foreground">{deal.gift.name}</span>
-        <div
-          className="deal-pop absolute -top-5 -left-6 flex size-[84px] flex-col items-center justify-center rounded-full bg-accent leading-none text-accent-foreground shadow-[0_8px_18px_rgb(0_0_0/0.3)]"
-          style={{ ["--rot" as string]: "-18deg", transform: "rotate(-18deg)" }}
-        >
-          <span className="font-heading text-xl font-bold">FREE</span>
-          <span className="mt-1 text-[11px] font-bold">worth {gbp(deal.gift.worth)}</span>
+
+      {/* Selector + price */}
+      <div className="flex flex-col gap-4 p-5 sm:p-6">
+        <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Choose your charger</p>
+        <div role="radiogroup" aria-label="Choose your charger" className="flex flex-col border border-[var(--deal-line)]">
+          {variants.map((v, i) => {
+            const selected = v.key === current.key;
+            return (
+              <button
+                key={v.key}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onVariant(v.key)}
+                className={cn(
+                  "deal-press flex items-center gap-3 p-3 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
+                  i > 0 && "border-t border-[var(--deal-line)]",
+                  selected ? "bg-secondary/40 shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-[var(--deal-wash)]",
+                )}
+              >
+                <span className="grid size-14 shrink-0 place-items-center bg-white ring-1 ring-[var(--deal-line)] ring-inset">
+                  <Image src={v.image} alt="" width={60} height={78} className="h-12 w-auto object-contain" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <strong className="text-[15px] text-foreground">{v.name}</strong>
+                    <span className="bg-foreground px-1.5 py-0.5 text-[10px] font-bold tracking-[0.06em] text-background uppercase">{v.chip}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">{v.sub}</span>
+                </span>
+                <span
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center ring-1 ring-inset transition-colors",
+                    selected ? "bg-foreground text-background ring-foreground" : "ring-[var(--deal-line-strong)]",
+                  )}
+                >
+                  {selected && <Check key="on" className="deal-check-in size-3.5" strokeWidth={3} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Single price panel */}
+        <div ref={priceRef} className="flex flex-col gap-1 border-t-4 border-accent bg-[var(--deal-wash)] px-4 py-4">
+          <div className="deal-num font-heading text-[52px] leading-none font-bold tracking-[-0.03em] text-foreground sm:text-[58px]">
+            {gbp(shown, true)}
+          </div>
+          <div className="text-[13px] font-bold tracking-[0.06em] text-foreground/75 uppercase">Inc VAT · Fully installed</div>
+          <div className="mt-2 text-[13px] leading-relaxed">
+            3 interest-free payments of <strong className="deal-num">{gbp(instalment(price), true)}</strong> with <KlarnaPill />{" "}
+            <button
+              type="button"
+              onClick={onSeePlans}
+              className="font-bold text-foreground underline decoration-dotted underline-offset-4 hover:text-primary-ink"
+            >
+              See plans
+            </button>
+            <span className="block text-[11.5px] text-muted-foreground">18+, T&amp;Cs apply. Credit subject to status.</span>
+          </div>
+        </div>
+
+        {/* Free bag line */}
+        <div className="mt-auto flex items-center gap-3 border border-dashed border-[var(--deal-line-strong)] p-2.5">
+          <Image src={deal.gift.image} alt="" width={46} height={58} className="h-11 w-auto object-contain" />
+          <span className="text-[13px] leading-tight text-foreground">
+            <span className="mr-1.5 bg-accent px-1.5 py-0.5 text-[11px] font-extrabold text-accent-foreground">FREE</span>
+            {deal.gift.name} <span className="text-muted-foreground">(worth {gbp(deal.gift.worth)})</span>
+          </span>
         </div>
       </div>
+    </section>
+  );
+}
+
+function GiftTile({ deal }: { deal: Deal }) {
+  return (
+    <section className="relative grid border border-[var(--deal-line)] bg-white sm:grid-cols-[220px_1fr]">
+      <div className="grid place-items-center bg-[var(--deal-wash)] p-5">
+        <Image
+          src={deal.gift.image}
+          alt="Black EV charging cable bag with lime trim"
+          width={400}
+          height={460}
+          className="h-[150px] w-auto object-contain mix-blend-multiply"
+        />
+      </div>
+      <div className="flex flex-col justify-center gap-1.5 p-5 pr-24 sm:p-6 sm:pr-28">
+        <span className="text-xs font-extrabold tracking-[0.12em] text-primary-ink uppercase">{deal.gift.eyebrow}</span>
+        <strong className="font-heading text-[24px] leading-[1.1] text-foreground sm:text-[28px]">{deal.gift.title}</strong>
+        <span className="text-[15px] leading-snug text-muted-foreground">{deal.gift.body}</span>
+      </div>
+      <span className="absolute top-0 right-0 bg-accent px-3 py-2 text-center leading-none text-accent-foreground">
+        <span className="block font-heading text-lg font-bold">FREE</span>
+        <span className="mt-0.5 block text-[10px] font-bold">worth {gbp(deal.gift.worth)}</span>
+      </span>
     </section>
   );
 }

@@ -13,7 +13,8 @@ import { HomeStep } from "@/components/deals/steps/home-step";
 import { DetailsStep, EMPTY_DETAILS, validateDetails, type DealDetails, type DetailErrors } from "@/components/deals/steps/details-step";
 import { saveDealLead } from "@/lib/deals/actions";
 import { homeComplete, type HomeAnswers } from "@/lib/deals/home";
-import { STEPS, gbp, type Deal, type DealOffer, type DealVariantKey } from "@/lib/deals/current";
+import { KlarnaPill } from "@/components/deals/klarna-plans-dialog";
+import { STEPS, gbp, instalment, type Deal, type DealOffer, type DealVariantKey } from "@/lib/deals/current";
 import { useCart } from "@/lib/cart/store";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
 
@@ -159,11 +160,17 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
                 {deal.tagline}
               </p>
             </div>
-            <div className="deal-reveal shrink-0 lg:text-right" style={{ animationDelay: "180ms" }}>
-              <p className="deal-num font-heading text-[44px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[56px]">
+            {/* Price tag */}
+            <div className="deal-reveal relative shrink-0 border border-white/25 p-5 pl-6 sm:min-w-[300px]" style={{ animationDelay: "180ms" }}>
+              <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-accent" />
+              <p className="font-mono text-[11px] tracking-[0.12em] text-white/55 uppercase">Deal price</p>
+              <p className="deal-num mt-1.5 font-heading text-[44px] leading-none font-bold tracking-[-0.03em] text-accent sm:text-[56px]">
                 {total}
               </p>
-              <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-white/55 uppercase">Inc VAT · fully installed</p>
+              <p className="mt-2 font-mono text-[12px] font-bold tracking-[0.1em] text-white uppercase">Inc VAT · fully installed</p>
+              <p className="mt-3 border-t border-white/15 pt-3 text-[13px] text-white/75">
+                or 3 × <span className="deal-num font-semibold text-white">{gbp(instalment(price.total), true)}</span> with <KlarnaPill />
+              </p>
             </div>
           </div>
 
@@ -177,7 +184,16 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
           <div ref={panelRef} className="min-w-0 scroll-mt-24">
             <div key={Math.min(step, 2)} data-direction={direction} className="deal-step-enter">
-              <div className={step === 0 ? "" : "border border-[var(--deal-line)] bg-white p-5 sm:p-8"}>
+              <div className={step === 0 ? "" : "border border-[var(--deal-line)] bg-white"}>
+                {step > 0 && (
+                  <div className="flex items-center justify-between border-b border-[var(--deal-line)] px-5 py-3 font-mono text-[11px] tracking-[0.12em] uppercase sm:px-8">
+                    <span className="text-foreground">
+                      <span className="text-primary-ink">{String(Math.min(step, 2) + 1).padStart(2, "0")}</span> / {STEPS[Math.min(step, 2)]}
+                    </span>
+                    <span className="text-muted-foreground">Step {Math.min(step, 2) + 1} of {STEPS.length}</span>
+                  </div>
+                )}
+                <div className={step === 0 ? "" : "p-5 sm:p-8"}>
                 {step === 0 && (
                   <ChargerStep deal={deal} offer={offer} variant={variant.key} onVariant={setVariantKey} onSeePlans={() => setPlansOpen(true)} />
                 )}
@@ -194,6 +210,7 @@ export function DealFlow({ deal, offer }: { deal: Deal; offer: DealOffer }) {
                     onWebsite={setWebsite}
                   />
                 )}
+                </div>
               </div>
             </div>
 

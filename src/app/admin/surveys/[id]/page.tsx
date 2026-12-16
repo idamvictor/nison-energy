@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, MapPin, Phone, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Download, Mail, MapPin, Phone, ShoppingBag } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SurveyStatusBadge } from "@/components/admin/surveys/survey-status-badge";
@@ -57,7 +57,17 @@ export default async function AdminSurveyPage({ params }: { params: Promise<{ id
           <ArrowLeft className="size-4" />
           Back to surveys
         </Link>
-        <SurveyStatusBadge status={status} />
+        <div className="flex items-center gap-3">
+          <a
+            href={`/api/admin/surveys/${survey.id}/pdf`}
+            download
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <Download className="size-4" />
+            Download PDF
+          </a>
+          <SurveyStatusBadge status={status} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]">

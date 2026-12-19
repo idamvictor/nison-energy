@@ -474,3 +474,26 @@
     animation: deal-shimmer 2.8s var(--ease-ui) infinite;
   }
 }
+
+/* ── Christmas (src/components/christmas, behind src/lib/christmas.ts) ── */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes xmas-flurry {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, 50vh, 0) rotate(120deg); }
+  100% { transform: translate3d(-10px, 105vh, 0) rotate(240deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-bulb { animation: xmas-twinkle 1.6s ease-in-out infinite; }
+  .xmas-hat .xmas-pompom { transform-box: view-box; transform-origin: 46px 16px; animation: xmas-sway 4s ease-in-out infinite; }
+  .xmas-flurry { animation: xmas-flurry 16s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flurry { display: none; }
+}

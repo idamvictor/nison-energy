@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
+
+import { SnowCap } from "@/components/christmas/snow-cap";
+import { CHRISTMAS } from "@/lib/christmas";
 import { Mail } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -75,11 +78,12 @@ const socialLinks = [
 export function SiteFooter() {
   return (
     <footer
-      className="text-white"
+      className="relative text-white"
       style={{
         backgroundColor: "color-mix(in oklch, var(--primary), black 55%)",
       }}
     >
+      {CHRISTMAS && <SnowCap />}
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
           <div>

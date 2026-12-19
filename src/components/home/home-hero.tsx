@@ -5,6 +5,8 @@ import { CheckCircle2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ACCREDITATION_BADGES } from "@/components/about/accreditation-badge";
 import logoMark from "@/app/icon.png";
+import { HeroFlurry } from "@/components/christmas/hero-flurry";
+import { CHRISTMAS } from "@/lib/christmas";
 
 const BUTTON_SIZE = "h-14 rounded-xl px-8 text-base font-bold sm:text-lg";
 
@@ -28,6 +30,8 @@ export function HomeHero() {
         sizes="(min-width: 1024px) 560px, 320px"
         className="pointer-events-none absolute top-1/2 left-1/2 w-80 max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.06] grayscale select-none lg:-right-24 lg:left-auto lg:w-140 lg:translate-x-0"
       />
+
+      {CHRISTMAS && <HeroFlurry />}
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-4 py-12 text-center sm:px-6 sm:py-16 lg:py-20">
         {/* Trust pill */}

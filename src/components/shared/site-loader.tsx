@@ -7,6 +7,12 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
+/** Tell listeners (e.g. the Christmas snow) the loader has gone. */
+function signalLoaded() {
+  document.documentElement.dataset.siteLoaded = "1";
+  window.dispatchEvent(new Event("site-loader-done"));
+}
+
 export function SiteLoader() {
   const [done, setDone] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -18,7 +24,10 @@ export function SiteLoader() {
       ).matches;
 
       if (reduceMotion) {
-        const id = requestAnimationFrame(() => setDone(true));
+        const id = requestAnimationFrame(() => {
+          setDone(true);
+          signalLoaded();
+        });
         return () => cancelAnimationFrame(id);
       }
 
@@ -32,6 +41,7 @@ export function SiteLoader() {
         onComplete: () => {
           document.body.style.overflow = "";
           setDone(true);
+          signalLoaded();
         },
       });
 

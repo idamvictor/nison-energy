@@ -16,6 +16,8 @@ import { AccreditationBadge } from "@/components/about/accreditation-badge";
 import { FaqSection } from "@/components/home/faq-section";
 import { HelpSection } from "@/components/shared/help-section";
 import { SiteFooter } from "@/components/shared/site-footer";
+import { Snowfall } from "@/components/christmas/snowfall";
+import { CHRISTMAS } from "@/lib/christmas";
 import { homeFaqCategories } from "@/lib/content/faqs";
 
 const orderingDeliveryFaq = homeFaqCategories.filter(
@@ -27,6 +29,7 @@ export const revalidate = 3600;
 export default function Home() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
+      {CHRISTMAS && <Snowfall />}
       <SiteHeader />
       <main className="flex-1">
         {/* Previous Figma hero — kept for reference. */}

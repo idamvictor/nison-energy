@@ -5,6 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { DealCountdown } from "@/components/home/deal-countdown";
 import { CURRENT_DEAL, dealPrice, gbp, instalment } from "@/lib/deals/current";
 import { getDealOffer } from "@/lib/deals/queries";
+import { StringLights } from "@/components/christmas/string-lights";
+import { CHRISTMAS } from "@/lib/christmas";
 
 /**
  * Homepage promo for the Deal of the Month (links to /deals); hidden once the
@@ -41,6 +43,8 @@ export async function DealOfMonthStrip() {
         >
           7.4kW
         </span>
+
+        {CHRISTMAS && <StringLights tone="dark" className="absolute inset-x-0 top-0 z-10" />}
 
         <div className="relative grid lg:grid-cols-[1.05fr_1fr]">
           {/* Copy */}

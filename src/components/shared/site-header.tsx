@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
+
+import { SantaHat } from "@/components/christmas/santa-hat";
+import { StringLights } from "@/components/christmas/string-lights";
+import { CHRISTMAS } from "@/lib/christmas";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -140,7 +144,8 @@ export function SiteHeader() {
         className="h-0.75 w-full bg-linear-to-r from-primary via-primary to-accent"
       />
       <div className="mx-auto flex h-17 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center transition-opacity hover:opacity-80">
+        <Link href="/" className="relative flex shrink-0 items-center transition-opacity hover:opacity-80">
+          {CHRISTMAS && <SantaHat className="-top-[14px] -left-[4px] z-10 w-[26px] -rotate-[18deg]" />}
           <Image
             src="/ocunio-energy-logo.png"
             alt="Ocunio Energy"
@@ -392,6 +397,7 @@ export function SiteHeader() {
           </Sheet>
         </div>
       </div>
+      {CHRISTMAS && <StringLights className="absolute inset-x-0 top-full -mt-px" />}
     </header>
   );
 }

@@ -4,33 +4,11 @@ import { installWas } from "@/lib/orders/installation-sale";
 import { cn } from "@/lib/utils";
 
 /**
- * Black Friday switch: while true, every product on sale (compareAtPrice above
- * price — the admin sale toggle) also shows a "BLACK FRIDAY" badge. Set to
- * false and deploy to switch it off.
+ * Red "16% off" pill (product image corner, price block). `inline` is accepted
+ * for price-row callers but no longer changes the layout.
  */
-export const BLACK_FRIDAY = true;
-
-/** Black "BLACK FRIDAY" pill, shown with the % off pill while BLACK_FRIDAY is on. */
-export function BlackFridayBadge({ className }: { className?: string }) {
+export function SaleBadge({ sale, className }: { sale: Sale; inline?: boolean; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit items-center rounded-full bg-black px-2.5 py-1 text-xs font-extrabold tracking-wide text-white shadow-sm ring-1 ring-white/20",
-        className,
-      )}
-    >
-      <span aria-hidden className="mr-1">⚡️</span>
-      Black Friday deal
-    </span>
-  );
-}
-
-/**
- * Red "16% off" pill (product image corner, price block), with the Black
- * Friday badge above it on cards, or beside it (`inline`) in price rows.
- */
-export function SaleBadge({ sale, inline, className }: { sale: Sale; inline?: boolean; className?: string }) {
-  const percent = (
     <span
       className={cn(
         "inline-flex w-fit items-center rounded-full bg-[#b3122e] px-2.5 py-1 text-xs font-bold text-white shadow-sm",
@@ -38,13 +16,6 @@ export function SaleBadge({ sale, inline, className }: { sale: Sale; inline?: bo
       )}
     >
       {formatPercentOff(sale.was, sale.was - sale.off)}
-    </span>
-  );
-  if (!BLACK_FRIDAY) return percent;
-  return (
-    <span className={inline ? "inline-flex flex-wrap items-center gap-2" : "inline-flex flex-col items-start gap-1.5"}>
-      <BlackFridayBadge />
-      {percent}
     </span>
   );
 }

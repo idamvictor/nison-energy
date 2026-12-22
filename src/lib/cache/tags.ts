@@ -11,4 +11,5 @@ export const CACHE_TAGS = {
   products: "products",
   notifications: "notifications",
   emailTemplates: "email-templates",
+  installPricing: "install-pricing",
 } as const;

@@ -563,3 +563,24 @@ model SurveyPhoto {
 
   @@index([surveyId])
 }
+
+// Installation price by postcode (Admin ▸ Installation pricing). Installation
+// costs each product's installFee everywhere, or localPrice (never more than
+// the product's own fee) when the postcode district is in an active area.
+model InstallationPricing {
+  id         String   @id @default("default")
+  localPrice Decimal  @db.Decimal(10, 2) // GBP inc VAT, per charger installed
+  enabled    Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
+
+model InstallationArea {
+  id        String   @id @default(cuid())
+  name      String   @unique // shown to customers, e.g. "Stevenage"
+  districts String[] // outward codes, e.g. ["SG1", "SG2"]
+  note      String?
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

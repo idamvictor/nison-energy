@@ -19,6 +19,7 @@ import { InstallFee, SaleBadge, WasPrice } from "@/components/shared/sale-price"
 import { InstalmentsMessage } from "@/components/shared/instalments-message";
 import { SurveyCta } from "@/components/shared/survey-cta";
 import { InstallationIncludedLink } from "@/components/shared/installation-included";
+import { InstallPostcodeField, useQuotedInstallFee } from "@/components/shared/install-postcode-field";
 
 const selectClass =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -47,7 +48,9 @@ export function CommercialPurchasePanel({
   const { isWishlisted, toggle } = useWishlist();
   const wishlisted = isWishlisted(product.id);
 
-  const installFee = product.installFee ?? 0;
+  const standardInstallFee = product.installFee ?? 0;
+  // Local or standard price for the remembered installation postcode.
+  const { fee: installFee, local: installLocal, postcode: installPostcode } = useQuotedInstallFee(standardInstallFee);
   const unitPrice = product.price + (installation === "standard" ? installFee : 0);
   const total = unitPrice * quantity;
   // On sale: the saving scales with quantity (installation isn't discounted).
@@ -225,6 +228,9 @@ export function CommercialPurchasePanel({
                 Select an installation option to continue.
               </p>
             ))}
+          {installation === "standard" && standardInstallFee > 0 && (
+            <InstallPostcodeField standardFee={standardInstallFee} />
+          )}
           <InstallationIncludedLink />
         </div>
 
@@ -257,7 +263,14 @@ export function CommercialPurchasePanel({
             quantity,
             {
               installation,
-              ...(installation === "standard" ? { installFee } : {}),
+              ...(installation === "standard"
+                ? {
+                    installFee,
+                    standardInstallFee,
+                    ...(installPostcode ? { postcode: installPostcode } : {}),
+                    ...(installLocal ? { installLocal: true } : {}),
+                  }
+                : {}),
             },
           );
           setAdded(true);
@@ -278,7 +291,13 @@ export function CommercialPurchasePanel({
         eager
         label="Or buy now with"
         keepCart
-        disabledReason={installation === null ? "Choose an installation option above first." : null}
+        disabledReason={
+          installation === null
+            ? "Choose an installation option above first."
+            : installation === "standard" && !installPostcode
+              ? "Enter your installation postcode above to see your price."
+              : null
+        }
         onBlockedAttempt={flagInstallation}
         lines={[
           {
@@ -289,6 +308,7 @@ export function CommercialPurchasePanel({
             quantity,
             options: {
               installation: installation ?? undefined,
+              ...(installation === "standard" && installPostcode ? { postcode: installPostcode } : {}),
             },
           },
         ]}

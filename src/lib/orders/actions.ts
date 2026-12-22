@@ -12,6 +12,8 @@ import { withSkus } from "@/lib/orders/skus";
 import { priceCart, type PricedLine } from "@/lib/orders/pricing";
 import { deliveryLabelFor } from "@/lib/orders/delivery";
 import { checkUkPostcode } from "@/lib/postcode";
+import { getInstallPricingConfig } from "@/lib/installation/queries";
+import { quoteInstallation } from "@/lib/installation/pricing";
 import type { Prisma } from "@/generated/prisma/client";
 import { createNotification } from "@/lib/notifications/queries";
 import { sendEmail } from "@/lib/email/client";
@@ -209,6 +211,30 @@ export async function saveCheckoutDetails(
     const check = await checkUkPostcode(contact.details.postcode);
     if (!check.valid) return { ok: false, errors: { postcode: check.reason } };
     contact.details.postcode = check.postcode;
+
+    // The session was priced for the installation postcode in the basket. If
+    // the delivery postcode is priced differently, the customer must see the
+    // new total first (the page reopens the session when the postcode changes).
+    const installLines = lines.filter((l) => l.options?.installation === "standard");
+    const [config, rows] = await Promise.all([
+      getInstallPricingConfig(),
+      prisma.product.findMany({
+        where: { id: { in: installLines.map((l) => l.productId) } },
+        select: { id: true, installFee: true },
+      }),
+    ]);
+    const standard = new Map(rows.map((r) => [r.id, Number(r.installFee ?? 0)]));
+    const changed = installLines.some(
+      (l) =>
+        quoteInstallation(standard.get(l.productId) ?? 0, check.postcode, config).fee !==
+        (l.options?.installFee ?? standard.get(l.productId) ?? 0),
+    );
+    if (changed) {
+      return {
+        ok: false,
+        errors: { postcode: "Your installation price has changed for this postcode. Please check your new total." },
+      };
+    }
   }
 
   await prisma.checkoutDraft.update({

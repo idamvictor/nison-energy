@@ -11,6 +11,10 @@ export type CartItemOptions = {
   postcode?: string;
   /** Installation fee inside the unit price (standard installation), for the breakdown. */
   installFee?: number;
+  /** The product's normal installation fee (charged outside local areas). */
+  standardInstallFee?: number;
+  /** The local installation price applies to this line's postcode. */
+  installLocal?: boolean;
 };
 
 // The catalog now lives in Postgres, so the cart snapshots the fields it needs
@@ -41,6 +45,14 @@ type CartState = {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clear: () => void;
+  /**
+   * Re-prices installation lines for a postcode: `quote` gets each line's
+   * standard fee and returns the fee to charge. Only changed lines are touched.
+   */
+  repriceInstallation: (
+    postcode: string,
+    quote: (standardFee: number) => { fee: number; local: boolean },
+  ) => void;
   openCart: () => void;
   closeCart: () => void;
 };
@@ -59,7 +71,9 @@ export function formatCartOptions(options?: CartItemOptions) {
         : "No installation"
     );
   }
-  if (options.installation === "standard" && options.postcode) parts.push(options.postcode);
+  if (options.installation === "standard" && options.postcode) {
+    parts.push(options.installLocal ? `Local price for ${options.postcode}` : options.postcode);
+  }
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
@@ -97,6 +111,35 @@ export const useCart = create<CartState>()(
                 ),
         })),
       clear: () => set({ items: [] }),
+      repriceInstallation: (postcode, quote) =>
+        set((state) => {
+          let changed = false;
+          const items = state.items.map((item) => {
+            const o = item.options;
+            if (o?.installation !== "standard" || typeof o.installFee !== "number" || item.price == null) return item;
+            const standard = o.standardInstallFee ?? o.installFee;
+            const { fee, local } = quote(standard);
+            const nextPostcode = postcode || undefined;
+            if (fee === o.installFee && o.postcode === nextPostcode && Boolean(o.installLocal) === local) return item;
+            changed = true;
+            const price = Math.round((item.price - o.installFee + fee) * 100) / 100;
+            const { installLocal: _local, postcode: _postcode, ...rest } = o;
+            void _local;
+            void _postcode;
+            return {
+              ...item,
+              price,
+              options: {
+                ...rest,
+                installFee: fee,
+                standardInstallFee: standard,
+                ...(nextPostcode ? { postcode: nextPostcode } : {}),
+                ...(local ? { installLocal: true } : {}),
+              },
+            };
+          });
+          return changed ? { items } : state;
+        }),
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),
     }),

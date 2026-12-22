@@ -25,9 +25,13 @@ export type OrderLineInput = {
   options?: {
     cableLength?: string;
     installation?: "standard" | "none";
+    /** Installation postcode — decides the local or standard installation price. */
     postcode?: string;
     /** Installation fee included in unitPrice (set from the DB by priceCart). */
     installFee?: number;
+    /** Set by priceCart: the local price applied, and its area name. */
+    installLocal?: boolean;
+    installArea?: string;
   };
 };
 

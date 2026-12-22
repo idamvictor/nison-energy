@@ -4,6 +4,7 @@ import { StoreHydration } from "@/components/shared/store-hydration";
 import { useWishlist } from "@/lib/wishlist/store";
 import { useCart } from "@/lib/cart/store";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
+import { InstallPriceSync } from "@/components/shared/install-price-sync";
 
 export function AppHydration() {
   return (
@@ -20,6 +21,7 @@ export function AppHydration() {
         storageKey="ocunio-checkout-form"
         rehydrate={() => useCheckoutForm.persist.rehydrate()}
       />
+      <InstallPriceSync />
     </>
   );
 }

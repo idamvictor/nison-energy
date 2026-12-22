@@ -3,6 +3,8 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { CHECKOUT_EXTRA_PRODUCT_IDS } from "@/lib/orders/extras";
 import { deliveryFeeFor } from "@/lib/orders/delivery";
+import { getInstallPricingConfig } from "@/lib/installation/queries";
+import { quoteInstallation } from "@/lib/installation/pricing";
 import type { OrderLineInput } from "@/lib/orders/types";
 
 /** A cart line priced from the database — the only prices ever charged. */
@@ -29,6 +31,14 @@ export type PricedCart = {
 };
 
 const MAX_QUANTITY = 20;
+
+/** Drops the browser's own fee / local flags — priceCart sets them from the DB. */
+function withoutInstallPricing(options: OrderLineInput["options"]): OrderLineInput["options"] {
+  if (!options) return options;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { installFee, installLocal, installArea, ...rest } = options;
+  return rest;
+}
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -54,6 +64,9 @@ export async function priceCart(
   });
   const byId = new Map(rows.map((r) => [r.id, r]));
   const extraIds = new Set<string>(CHECKOUT_EXTRA_PRODUCT_IDS);
+  const installConfig = input.some((l) => l.options?.installation === "standard")
+    ? await getInstallPricingConfig()
+    : null;
 
   const lines: PricedLine[] = [];
   for (const line of input) {
@@ -67,10 +80,11 @@ export async function priceCart(
       return { ok: false, error: "One of the extras is no longer available." };
     }
     const base = row.price == null ? null : Number(row.price);
-    const withInstall =
-      base != null && line.options?.installation === "standard"
-        ? base + Number(row.installFee ?? 0)
-        : base;
+    const installing = base != null && line.options?.installation === "standard";
+    // Local price when the installation postcode is in a covered district,
+    // otherwise the product's own fee — never more than that fee.
+    const install = installing ? quoteInstallation(Number(row.installFee ?? 0), line.options?.postcode, installConfig) : null;
+    const withInstall = install && base != null ? base + install.fee : base;
     lines.push({
       productId: row.id,
       category: line.category === "extra" ? "accessories" : line.category,
@@ -79,10 +93,14 @@ export async function priceCart(
       quantity: line.quantity,
       // Keep the installation fee alongside the price so summaries, emails and
       // the invoice can show charger and installation separately.
-      options:
-        base != null && line.options?.installation === "standard"
-          ? { ...line.options, installFee: round2(Number(row.installFee ?? 0)) }
-          : line.options,
+      options: install
+        ? {
+            ...withoutInstallPricing(line.options),
+            installFee: round2(install.fee),
+            ...(install.postcode ? { postcode: install.postcode } : {}),
+            ...(install.local ? { installLocal: true, installArea: install.area ?? undefined } : {}),
+          }
+        : line.options,
     });
   }
 

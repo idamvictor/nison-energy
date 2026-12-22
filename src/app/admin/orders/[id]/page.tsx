@@ -40,10 +40,23 @@ function formatDateTime(date: Date) {
 
 function formatOptions(options: unknown): string | null {
   if (!options || typeof options !== "object") return null;
-  const o = options as { cableLength?: string; installation?: string };
+  const o = options as {
+    cableLength?: string;
+    installation?: string;
+    installFee?: number;
+    installLocal?: boolean;
+    installArea?: string;
+    postcode?: string;
+  };
   const parts: string[] = [];
   if (o.cableLength) parts.push(`${o.cableLength} cable`);
-  if (o.installation === "standard") parts.push("Standard installation");
+  if (o.installation === "standard") {
+    parts.push("Standard installation");
+    if (o.installLocal) {
+      parts.push(`Local price${o.installArea ? ` (${o.installArea})` : ""}${typeof o.installFee === "number" ? ` £${o.installFee.toFixed(2)}` : ""}`);
+    }
+    if (o.postcode) parts.push(o.postcode);
+  }
   if (o.installation === "none") parts.push("No installation");
   return parts.length > 0 ? parts.join(" · ") : null;
 }

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InstallFee } from "@/components/shared/sale-price";
+import { useQuotedInstallFee } from "@/components/shared/install-postcode-field";
 import { useCart, type CartItemOptions, type CartSnapshot } from "@/lib/cart/store";
 import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ export function QuickAddToCart({
   charger?: { installFee?: number; cableLength?: string };
 }) {
   const addItem = useCart((s) => s.addItem);
+  const quote = useQuotedInstallFee(charger?.installFee ?? 0);
   const [added, setAdded] = useState(false);
 
   const add = (price: number, options?: CartItemOptions) => {
@@ -50,6 +52,9 @@ export function QuickAddToCart({
   const iconLabel = added ? "Added to cart" : `Add ${snapshot.name} to cart`;
 
   const price = snapshot.price ?? 0;
+  const standardInstallFee = charger?.installFee ?? 0;
+  // Local or standard price for the remembered installation postcode.
+  const { fee: installFee, local: installLocal, postcode } = quote;
 
   if (!charger) {
     return (
@@ -59,7 +64,6 @@ export function QuickAddToCart({
     );
   }
 
-  const installFee = charger.installFee ?? 0;
   const cable = charger.cableLength ? { cableLength: charger.cableLength } : {};
 
   return (
@@ -77,7 +81,16 @@ export function QuickAddToCart({
           {installFee > 0 && (
             <DropdownMenuItem
               className="justify-between px-2.5 py-2"
-              onClick={() => add(price + installFee, { ...cable, installation: "standard", installFee })}
+              onClick={() =>
+                add(price + installFee, {
+                  ...cable,
+                  installation: "standard",
+                  installFee,
+                  standardInstallFee,
+                  ...(postcode ? { postcode } : {}),
+                  ...(installLocal ? { installLocal: true } : {}),
+                })
+              }
             >
               <span className="whitespace-nowrap">With installation</span>
               <InstallFee fee={installFee} className="text-xs" />

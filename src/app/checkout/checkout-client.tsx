@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, ChevronDown, CircleHelp, ShoppingBag, Truck, Video } from "lucide-react";
@@ -29,6 +29,10 @@ import { SurveyNextStep } from "@/components/checkout/survey-next-step";
 import { AfterYouPay } from "@/components/checkout/after-you-pay";
 import { useCart, resolveCartItem, formatCartOptions } from "@/lib/cart/store";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
+import { InstallPostcodeField } from "@/components/shared/install-postcode-field";
+import { parseInstallPostcode, quoteInstallation } from "@/lib/installation/pricing";
+import { useInstallPostcode } from "@/lib/installation/store";
+import { useInstallPricing } from "@/lib/installation/use-install-pricing";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { WhatsAppCta } from "@/components/shared/whatsapp-cta";
 import { cn } from "@/lib/utils";
@@ -128,6 +132,52 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   // DB installation fees, so charger and installation always show separately.
   const installFees = useInstallFees(lines.filter((l) => l.options?.installation === "standard").map((l) => l.id));
 
+  // ── Installation price by postcode: the delivery & installation postcode
+  // decides local or standard installation. The basket is re-priced for it
+  // (InstallPriceSync), which reopens the Stripe sessions at the new total.
+  const installConfig = useInstallPricing();
+  const installPostcode = useInstallPostcode((s) => s.postcode);
+  const setInstallPostcode = useInstallPostcode((s) => s.set);
+  const [installNotice, setInstallNotice] = useState<{ text: string; local: boolean } | null>(null);
+  const installNeedsPostcode = lines.some((l) => l.options?.installation === "standard" && !l.options.postcode);
+  const parsedInstallPostcode = hasInstallation ? parseInstallPostcode(postcode, installConfig ?? undefined) : null;
+  const deliveryInstallPostcode =
+    parsedInstallPostcode && !("error" in parsedInstallPostcode) ? parsedInstallPostcode.formatted : null;
+  // A saved or account postcode counts as soon as the page opens.
+  useEffect(() => {
+    if (deliveryInstallPostcode && deliveryInstallPostcode !== installPostcode) setInstallPostcode(deliveryInstallPostcode);
+  }, [deliveryInstallPostcode, installPostcode, setInstallPostcode]);
+
+  /** Tells the customer when a new postcode changes the installation price. */
+  function noticeInstallChange(value: string) {
+    if (!hasInstallation || !installConfig) return;
+    const next = parseInstallPostcode(value, installConfig);
+    if ("error" in next || next.formatted === installPostcode) return;
+    const feeFor = (pc: string) =>
+      lines.reduce((sum, l) => {
+        const o = l.options;
+        if (o?.installation !== "standard" || typeof o.installFee !== "number") return sum;
+        return sum + quoteInstallation(o.standardInstallFee ?? o.installFee, pc, installConfig).fee * l.quantity;
+      }, 0);
+    const before = feeFor(installPostcode);
+    const after = feeFor(next.formatted);
+    if (before === after) return;
+    const local = after < before;
+    const each = quoteInstallation(
+      lines.find((l) => l.options?.installation === "standard")?.options?.standardInstallFee ??
+        lines.find((l) => l.options?.installation === "standard")?.options?.installFee ??
+        0,
+      next.formatted,
+      installConfig,
+    );
+    setInstallNotice({
+      local,
+      text: each.local
+        ? `Good news: ${next.formatted} gets our local installation price. Installation is now ${formatCurrency(each.fee)}.`
+        : `The local price doesn't apply to ${next.formatted}, so installation is now ${formatCurrency(each.fee)}. Please check your new total.`,
+    });
+  }
+
   const [payMethod, setPayMethod] = useState<PayMethod>("card");
   const [cardCompleteFor, setCardCompleteFor] = useState<string | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -217,7 +267,8 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   // (opened once Payment is near), PayPal and Klarna (opened when chosen; both
   // redirect to approve). All three are paid through our form.
   const [paymentRef, paymentInView] = useInView<HTMLDivElement>();
-  const express = useCheckoutSession("wallet", orderLinesJson, payable);
+  // Wallets share the address only after paying, so installation needs a postcode first.
+  const express = useCheckoutSession("wallet", orderLinesJson, payable && !installNeedsPostcode);
   const card = useCheckoutSession("card", orderLinesJson, payable && paymentInView);
   const paypal = useCheckoutSession("paypal", orderLinesJson, payable && payMethod === "paypal");
   const klarna = useCheckoutSession("klarna", orderLinesJson, payable && payMethod === "klarna");
@@ -691,7 +742,20 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                   <div className="flex flex-col">
                     <p className="text-center text-sm text-white/65">Express checkout</p>
                     <div className="pt-4">
-                      {express.session ? (
+                      {installNeedsPostcode ? (
+                        <div className="flex flex-col gap-2">
+                          <p className="text-sm text-white/80">Enter your installation postcode to see your price.</p>
+                          <InstallPostcodeField
+                            tone="dark"
+                            showIncludes={false}
+                            standardFee={
+                              lines.find((l) => l.options?.installation === "standard")?.options?.standardInstallFee ??
+                              lines.find((l) => l.options?.installation === "standard")?.options?.installFee ??
+                              0
+                            }
+                          />
+                        </div>
+                      ) : express.session ? (
                         <StripeCheckoutProvider
                           key={`express-${express.session.clientSecret}`}
                           clientSecret={express.session.clientSecret}
@@ -792,7 +856,10 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                         placeholder=""
                         className={FIELD_INPUT}
                         value={postcode}
-                        onValueChange={(value) => setForm({ postcode: value })}
+                        onValueChange={(value) => {
+                          noticeInstallChange(value);
+                          setForm({ postcode: value });
+                        }}
                       />
                     </FloatField>
                     <FloatField label="City" filled={city !== ""} error={err("city")}>
@@ -805,6 +872,16 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                         onChange={(e) => setForm({ city: e.target.value, cityTyped: e.target.value.trim() !== "" })}
                       />
                     </FloatField>
+                    <p
+                      role="status"
+                      className={cn(
+                        "col-span-2 rounded-[10px] bg-[#1a2d38] px-3.5 py-3 text-sm",
+                        installNotice?.local ? "text-[#7fe3a1]" : "text-white",
+                        !installNotice && "hidden",
+                      )}
+                    >
+                      {installNotice?.text}
+                    </p>
                     <FloatField
                       as="div"
                       label={postcodeValid ? "Address" : "Address (enter your postcode first)"}
@@ -1037,6 +1114,7 @@ function OrderSummary({
         price:
           line.price == null ? "Quote" : formatCurrency(split.install > 0 ? split.product : line.price * line.quantity),
         install: split.install,
+        installLocalFor: line.options?.installLocal ? (line.options.postcode ?? null) : null,
       };
     }),
     ...extras.map((extra) => ({
@@ -1047,6 +1125,7 @@ function OrderSummary({
       quantity: 1,
       price: formatCurrency(extra.price),
       install: 0,
+      installLocalFor: null,
     })),
   ];
   const installTotal = Math.round(rows.reduce((sum, row) => sum + row.install, 0) * 100) / 100;
@@ -1071,7 +1150,10 @@ function OrderSummary({
               {row.detail && <span className="block text-xs text-black/55">{row.detail}</span>}
               {row.install > 0 && (
                 <span className="mt-1.5 flex justify-between gap-3 border-l-2 border-black/10 pl-2 text-xs text-black/70">
-                  <span>Standard installation{row.quantity > 1 ? ` × ${row.quantity}` : ""}</span>
+                  <span>
+                    Standard installation{row.installLocalFor ? `, local price for ${row.installLocalFor}` : ""}
+                    {row.quantity > 1 ? ` × ${row.quantity}` : ""}
+                  </span>
                   <span className="whitespace-nowrap">{formatCurrency(row.install)}</span>
                 </span>
               )}

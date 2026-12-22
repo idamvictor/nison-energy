@@ -21,6 +21,7 @@ import {
   SignpostBig,
   PoundSterling,
   ClipboardCheck,
+  MapPin,
 } from "lucide-react";
 
 import {
@@ -53,6 +54,7 @@ const catalogLinks = [
   { href: "/admin/covers", label: "Covers", icon: Palette },
   { href: "/admin/mounts-and-posts", label: "Mounts & Posts", icon: SignpostBig },
   { href: "/admin/prices", label: "Price list", icon: PoundSterling, permission: "prices.manage" },
+  { href: "/admin/installation-pricing", label: "Installation pricing", icon: MapPin, permission: "products.pricing" },
 ] as { href: string; label: string; icon: typeof Zap; permission?: Permission }[];
 
 function navItemClass(active: boolean) {

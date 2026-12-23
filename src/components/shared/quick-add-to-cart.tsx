@@ -54,7 +54,7 @@ export function QuickAddToCart({
   const price = snapshot.price ?? 0;
   const standardInstallFee = charger?.installFee ?? 0;
   // Local or standard price for the remembered installation postcode.
-  const { fee: installFee, local: installLocal, postcode } = quote;
+  const { fee: installFee, local: installLocal, postcode, fromPrice } = quote;
 
   if (!charger) {
     return (
@@ -93,7 +93,7 @@ export function QuickAddToCart({
               }
             >
               <span className="whitespace-nowrap">With installation</span>
-              <InstallFee fee={installFee} className="text-xs" />
+              <InstallFee fee={installFee} from={fromPrice} className="text-xs" />
             </DropdownMenuItem>
           )}
           <DropdownMenuItem

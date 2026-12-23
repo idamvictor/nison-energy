@@ -43,6 +43,11 @@ import { Reveal } from "@/components/shared/reveal";
 import { SectionKicker } from "@/components/shared/section-kicker";
 import { WorksRowsField, type WorkRow } from "@/components/grant-guide/works-rows-field";
 import {
+  EMPTY_GUIDE_ADDRESS,
+  GuideAddressFields,
+  type GuideAddress,
+} from "@/components/grant-guide/guide-address-fields";
+import {
   ChargerLinesField,
   chargerSummary,
   emptyChargerLine,
@@ -117,7 +122,7 @@ const cardClass = "border border-foreground/18 shadow-md";
 
 const QUOTE_ERROR = "We couldn't generate your quote — please try again, or message us on WhatsApp.";
 
-type GuideDraftState = { answers: Answers; lines?: ChargerLine[]; chargerSel?: ChargerSelection | null; installType: string; chargepoints?: string; sockets: string; labourCost: string; works: WorkRow[] };
+type GuideDraftState = { answers: Answers; lines?: ChargerLine[]; chargerSel?: ChargerSelection | null; installType: string; chargepoints?: string; sockets: string; labourCost: string; works: WorkRow[]; address?: GuideAddress };
 
 export default function ResidentialLandlordsGuide({
   chargers,
@@ -132,6 +137,7 @@ export default function ResidentialLandlordsGuide({
   const [sockets, setSockets] = useState("");
   const [labourCost, setLabourCost] = useState("");
   const [works, setWorks] = useState<WorkRow[]>([{ desc: "", cost: "" }]);
+  const [address, setAddress] = useState<GuideAddress>(EMPTY_GUIDE_ADDRESS);
   const [submitted, setSubmitted] = useState(false);
   const [showSignIn, setShowSignIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -155,6 +161,7 @@ export default function ResidentialLandlordsGuide({
       setSockets(saved.sockets);
       setLabourCost(saved.labourCost);
       setWorks(saved.works);
+      setAddress(saved.address ?? EMPTY_GUIDE_ADDRESS);
     },
   });
 
@@ -373,7 +380,7 @@ export default function ResidentialLandlordsGuide({
                           return;
                         }
                         if (!session) {
-                          saveDraft({ answers, lines, installType, sockets, labourCost, works });
+                          saveDraft({ answers, lines, installType, sockets, labourCost, works, address });
                           setShowSignIn(true);
                           return;
                         }
@@ -480,9 +487,14 @@ export default function ResidentialLandlordsGuide({
                             <Input name="vatNo" className="rounded-l-none" placeholder="123456789" />
                           </div>
                         </Field>
-                        <Field label="Installation site address">
-                          <Input name="site" placeholder="e.g. Woodgreen Court, Block A, Woodgreen Road, London" />
-                        </Field>
+                        <GuideAddressFields
+                          title="Installation site address"
+                          name="site"
+                          line2Label="Building, block or unit (optional)"
+                          value={address}
+                          onChange={setAddress}
+                          className="sm:col-span-2"
+                        />
                         <Field label="Installation type">
                           <Select value={installType} onValueChange={(v) => setInstallType(v ?? installType)}>
                             <SelectTrigger className="w-full">

@@ -50,7 +50,12 @@ export function PurchasePanel({
 
   const standardInstallFee = product.installFee ?? 0;
   // Local or standard price for the remembered installation postcode.
-  const { fee: installFee, local: installLocal, postcode: installPostcode } = useQuotedInstallFee(standardInstallFee);
+  const {
+    fee: installFee,
+    local: installLocal,
+    postcode: installPostcode,
+    fromPrice: installFrom,
+  } = useQuotedInstallFee(standardInstallFee);
   const unitPrice = product.price + (installation === "standard" ? installFee : 0);
   const total = unitPrice * quantity;
   // On sale: the saving scales with quantity (installation isn't discounted).
@@ -90,7 +95,7 @@ export function PurchasePanel({
 
   const installationLabel =
     installation === "standard"
-      ? <span className="flex items-center gap-2">Standard installation <InstallFee fee={installFee} /></span>
+      ? <span className="flex items-center gap-2">Standard installation <InstallFee fee={installFee} from={installFrom} /></span>
       : installation === "none"
         ? "No installation (charger only)"
         : "Select";
@@ -197,7 +202,7 @@ export function PurchasePanel({
                   }}
                   className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-secondary"
                 >
-                  <span className="flex items-center gap-2">Standard installation <InstallFee fee={installFee} /></span>
+                  <span className="flex items-center gap-2">Standard installation <InstallFee fee={installFee} from={installFrom} /></span>
                   {installation === "standard" && <Check className="size-4 text-primary-ink" />}
                 </button>
                 <button

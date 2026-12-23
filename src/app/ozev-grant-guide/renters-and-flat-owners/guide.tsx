@@ -22,6 +22,11 @@ import { Input } from "@/components/ui/input";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionKicker } from "@/components/shared/section-kicker";
 import { WorksRowsField, type WorkRow } from "@/components/grant-guide/works-rows-field";
+import {
+  EMPTY_GUIDE_ADDRESS,
+  GuideAddressFields,
+  type GuideAddress,
+} from "@/components/grant-guide/guide-address-fields";
 import { ChargerPicker } from "@/components/grant-guide/charger-picker";
 import type { ChargerGuideProps, ChargerSelection } from "@/lib/grant-guide/types";
 import { DraftRestoredNotice, SignInRequiredDialog } from "@/components/grant-guide/sign-in-required-dialog";
@@ -111,7 +116,7 @@ const newQuoteReference = () => `NSE-${Date.now().toString().slice(-8)}`;
 
 const QUOTE_ERROR = "We couldn't generate your quote — please try again, or message us on WhatsApp.";
 
-type GuideDraftState = { answers: Answers; chargerSel: ChargerSelection | null; works: WorkRow[] };
+type GuideDraftState = { answers: Answers; chargerSel: ChargerSelection | null; works: WorkRow[]; address?: GuideAddress };
 
 export default function RentersFlatOwnersGuide({
   chargers,
@@ -123,6 +128,7 @@ export default function RentersFlatOwnersGuide({
   const [chargerSel, setChargerSel] = useState<ChargerSelection | null>(initialCharger ?? null);
   const [chargerError, setChargerError] = useState(false);
   const [works, setWorks] = useState<WorkRow[]>([{ desc: "", cost: "" }]);
+  const [address, setAddress] = useState<GuideAddress>(EMPTY_GUIDE_ADDRESS);
   const [quoteResult, setQuoteResult] = useState<{ netPayable: number; grant: number } | null>(null);
   const [showSignIn, setShowSignIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -143,6 +149,7 @@ export default function RentersFlatOwnersGuide({
       setAnswers(saved.answers);
       setChargerSel(saved.chargerSel);
       setWorks(saved.works);
+      setAddress(saved.address ?? EMPTY_GUIDE_ADDRESS);
     },
   });
 
@@ -336,7 +343,7 @@ export default function RentersFlatOwnersGuide({
                           return;
                         }
                         if (!session) {
-                          saveDraft({ answers, chargerSel, works });
+                          saveDraft({ answers, chargerSel, works, address });
                           setShowSignIn(true);
                           return;
                         }
@@ -422,9 +429,13 @@ export default function RentersFlatOwnersGuide({
                         <Field label="Phone">
                           <Input name="phone" type="tel" placeholder="07…" />
                         </Field>
-                        <Field label="Installation address">
-                          <Input name="address" placeholder="Street, city, postcode" />
-                        </Field>
+                        <GuideAddressFields
+                          title="Installation address"
+                          name="address"
+                          value={address}
+                          onChange={setAddress}
+                          className="sm:col-span-2"
+                        />
                         <div id="charger-picker" className="scroll-mt-28 sm:col-span-2">
                           <ChargerPicker
                             chargers={chargers}

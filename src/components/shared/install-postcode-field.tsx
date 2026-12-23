@@ -8,8 +8,6 @@ import { useInstallPostcode } from "@/lib/installation/store";
 import { useInstallPricing } from "@/lib/installation/use-install-pricing";
 import { cn } from "@/lib/utils";
 
-const pounds = (amount: number) => formatCurrency(amount).replace(/\.00$/, "");
-
 /**
  * Installation postcode: shows the local installation price where it applies.
  * The price starts at the product's standard fee and only ever comes down.
@@ -41,7 +39,6 @@ export function InstallPostcodeField({
 
   const parsed = parseInstallPostcode(text, config ?? undefined);
   const quote = quoteInstallation(standardFee, text, config);
-  const canBeLocal = Boolean(config?.enabled && config.localPrice < standardFee);
 
   function update(value: string) {
     setDraft(value);
@@ -62,9 +59,7 @@ export function InstallPostcodeField({
       : `✓ Your price for ${parsed.outward}: ${formatCurrency(quote.fee)}`
     : showError
       ? parsed.error
-      : canBeLocal
-        ? `${pounds(standardFee)} or less. Enter your postcode to check for our local price.`
-        : "Enter your installation postcode.";
+      : "Enter your postcode to check your price.";
 
   return (
     <div className={cn("flex flex-col gap-2 font-normal", className)}>
@@ -118,9 +113,15 @@ export function InstallPostcodeField({
   );
 }
 
-/** The installation fee to show for `standardFee` at the remembered postcode. */
+/**
+ * The installation fee to show for `standardFee` at the remembered postcode.
+ * `fromPrice` is the local price to advertise ("from £420") while no postcode
+ * is known and the local price is lower; null once a postcode is set.
+ */
 export function useQuotedInstallFee(standardFee: number) {
   const config = useInstallPricing();
   const postcode = useInstallPostcode((s) => s.postcode);
-  return { ...quoteInstallation(standardFee, postcode, config), postcode };
+  const fromPrice =
+    !postcode && config?.enabled && config.localPrice < standardFee ? config.localPrice : null;
+  return { ...quoteInstallation(standardFee, postcode, config), postcode, fromPrice };
 }

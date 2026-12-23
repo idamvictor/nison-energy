@@ -22,9 +22,17 @@ export function SaleBadge({ sale, className }: { sale: Sale; inline?: boolean; c
 
 /**
  * "+£499.00" for an installation option — plus the slashed pre-sale price
- * and an orange "Sale" pill while the installation sale runs.
+ * and an orange "Sale" pill while the installation sale runs. With `from`
+ * (no postcode yet, local price lower) it reads "from £420" instead.
  */
-export function InstallFee({ fee, className }: { fee: number; className?: string }) {
+export function InstallFee({ fee, from, className }: { fee: number; from?: number | null; className?: string }) {
+  if (from != null) {
+    return (
+      <span className={cn("whitespace-nowrap", className)}>
+        from {formatCurrency(from).replace(/\.00$/, "")}
+      </span>
+    );
+  }
   const was = installWas(fee);
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap", className)}>

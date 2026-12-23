@@ -5,6 +5,17 @@ export type Faq = {
 };
 export type FaqCategory = { category: string; items: Faq[] };
 
+// Client copy, word for word. Blank lines separate paragraphs (FaqSection
+// renders one <p> per paragraph).
+const INSTALL_POSTCODE_FAQ: Faq = {
+  question: "Why does the installation price depend on my postcode?",
+  answer: [
+    "A standard installation costs £499 including VAT. If you live in or around the M25, or in nearby parts of Hertfordshire, it's £420 including VAT.",
+    "The £420 price covers London and the M25 area, including Watford, plus St Albans, Harpenden, Hatfield, Welwyn, Welwyn Garden City, Hertford, Knebworth and Stevenage. Enter your postcode on any charger page to see your price.",
+    "The installation is the same wherever you live. Both prices cover a standard installation and don't include the charger. If your home needs extra work, we'll quote for it after your survey, before anything starts.",
+  ].join("\n\n"),
+};
+
 // General site-wide FAQ, shown on the home page.
 export const homeFaqCategories: FaqCategory[] = [
   {
@@ -89,6 +100,7 @@ export const homeFaqCategories: FaqCategory[] = [
         answer:
           "You can still have a charger installed, but you'll typically need permission from your landlord or freeholder/management company first. For flats and apartments, factors like shared parking and communal electrical supply also affect what's possible — we can talk you through the options.",
       },
+      INSTALL_POSTCODE_FAQ,
     ],
   },
   {
@@ -194,6 +206,7 @@ export const residentialFaqCategories: FaqCategory[] = [
         answer:
           "Yes — all installations are carried out by independently assessed, NICEIC-certified electricians. We never subcontract to unverified tradespeople.",
       },
+      INSTALL_POSTCODE_FAQ,
     ],
   },
 ];

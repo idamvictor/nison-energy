@@ -107,14 +107,7 @@ export default async function LeadDetailPage({
                 />
               </dl>
               {lead.additionalInformation && (
-                <div className="mt-4 border-t border-border pt-4">
-                  <dt className="text-xs font-medium text-muted-foreground">
-                    Additional information
-                  </dt>
-                  <dd className="mt-1 text-sm whitespace-pre-line text-foreground">
-                    {lead.additionalInformation}
-                  </dd>
-                </div>
+                <AdditionalInformation text={lead.additionalInformation} />
               )}
             </CardContent>
           </Card>
@@ -157,9 +150,43 @@ export default async function LeadDetailPage({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm text-foreground">{value}</dd>
+      <dd className="mt-0.5 text-sm break-words text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * Guide and deal leads store their answers as "Label: value" lines — show those
+ * as the same two-column list as the enquiry details. Anything else (a free-text
+ * contact-form message) stays as written.
+ */
+function parseInfoLines(text: string): { label: string; value: string }[] | null {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const rows: { label: string; value: string }[] = [];
+  for (const line of lines) {
+    const match = /^([^:]{2,60}):\s+(.+)$/.exec(line);
+    if (!match) return null;
+    rows.push({ label: match[1].trim(), value: match[2].trim() });
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+function AdditionalInformation({ text }: { text: string }) {
+  const rows = parseInfoLines(text);
+  return (
+    <div className="mt-6 border-t border-border pt-6">
+      <h3 className="text-sm font-semibold text-foreground">Additional information</h3>
+      {rows ? (
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          {rows.map((row, i) => (
+            <DetailRow key={i} label={row.label} value={row.value} />
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-foreground">{text}</p>
+      )}
     </div>
   );
 }

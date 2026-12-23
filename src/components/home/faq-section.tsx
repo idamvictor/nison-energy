@@ -51,8 +51,10 @@ export function FaqSection({
                       <AccordionTrigger className="py-2.5 text-base text-foreground">
                         {item.question}
                       </AccordionTrigger>
-                      <AccordionContent className="flex flex-col gap-1.5 pb-2 text-muted-foreground">
-                        <p>{item.answer}</p>
+                      <AccordionContent className="flex flex-col gap-2.5 pb-2 text-muted-foreground">
+                        {item.answer.split(/\n\s*\n/).map((para, p) => (
+                          <p key={p}>{para}</p>
+                        ))}
                         {item.link && (
                           <Link
                             href={item.link.href}

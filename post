@@ -1,0 +1,26 @@
+Close (should show the local price, £420):
+
+Postcode	Area
+SG1 1AB	Stevenage
+SG3 6AA	Knebworth
+SG14 1AA	Hertford
+AL10 9AB	Hatfield
+AL1 3JX	St Albans
+AL5 2AA	Harpenden
+AL7 1AA	Welwyn
+SW1A 1AA	London
+EC1A 1BB	London
+Far (should show the normal price, £499):
+
+Postcode	Place
+M1 1AE	Manchester
+B1 1AA	Birmingham
+LS1 4AP	Leeds
+EH1 1YZ	Edinburgh
+CF10 1AA	Cardiff
+CM13 1AA	Brentwood (just outside the London list)
+Typing mistakes (should show an error message when you click out of the box):
+
+sw1 1aa: says SW1 needs an extra letter (e.g. SW1A).
+ZZ1 1AA: not a real UK postcode area.
+SG11AB (no space): should be corrected to SG1 1AB and priced as Stevenage.

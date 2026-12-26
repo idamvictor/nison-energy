@@ -37,7 +37,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { QuoteStatusBadge } from "@/components/admin/quotes/quote-status-badge";
-import { deleteQuote, reviewQuote } from "@/lib/quotes/actions";
+import { reviewQuote } from "@/lib/quotes/actions";
+import { deleteQuotes } from "@/lib/admin/delete-actions";
+import { StatStrip, UnseenDot } from "@/components/admin/shared/stat-strip";
+import { BulkDeleteBar, SelectCheckbox, useRowSelection } from "@/components/admin/shared/bulk-delete";
+import { ConfirmDeleteDialog } from "@/components/admin/shared/confirm-delete-dialog";
 import {
   quoteSchemeLabels,
   quoteStatuses,
@@ -58,11 +62,12 @@ export function QuotesTableView({
   canDelete,
 }: {
   quotes: AdminQuoteRow[];
-  /** Staff can approve/reject but not delete. */
+  /** Only the Super admin can delete; everyone can approve/reject. */
   canDelete: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<QuoteStatus | "all">("all");
+  const [unseenOnly, setUnseenOnly] = useState(false);
   const [rejectTarget, setRejectTarget] = useState<AdminQuoteRow | null>(null);
   const [reason, setReason] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<AdminQuoteRow | null>(null);
@@ -72,11 +77,14 @@ export function QuotesTableView({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return quotes.filter((quote) => {
+      if (unseenOnly && quote.seen) return false;
       const matchesStatus = status === "all" || quote.status === status;
       const haystack = `${quote.userName} ${quote.userEmail} ${quote.reference}`.toLowerCase();
       return matchesStatus && (q === "" || haystack.includes(q));
     });
-  }, [quotes, query, status]);
+  }, [quotes, query, status, unseenOnly]);
+
+  const selection = useRowSelection(filtered.map((q) => q.id));
 
   function approve(quote: AdminQuoteRow) {
     setError(null);
@@ -99,17 +107,6 @@ export function QuotesTableView({
     });
   }
 
-  function confirmDelete() {
-    if (!deleteTarget) return;
-    setError(null);
-    const target = deleteTarget;
-    startTransition(async () => {
-      const result = await deleteQuote(target.id);
-      setDeleteTarget(null);
-      if (!result.ok) setError(result.error);
-    });
-  }
-
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -120,6 +117,34 @@ export function QuotesTableView({
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      <StatStrip
+        cards={[
+          {
+            label: "Not opened yet",
+            value: quotes.filter((q) => !q.seen).length,
+            attention: true,
+            active: unseenOnly,
+            onClick: () => {
+              setStatus("all");
+              setUnseenOnly(!unseenOnly);
+            },
+          },
+          {
+            label: "Pending review",
+            hint: "approve or reject",
+            value: quotes.filter((q) => q.status === "Pending").length,
+            attention: true,
+            active: status === "Pending" && !unseenOnly,
+            onClick: () => {
+              setUnseenOnly(false);
+              setStatus(status === "Pending" ? "all" : "Pending");
+            },
+          },
+          { label: "Approved", value: quotes.filter((q) => q.status === "Approved").length },
+          { label: "Rejected", value: quotes.filter((q) => q.status === "Rejected").length },
+        ]}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:w-72">
@@ -150,6 +175,8 @@ export function QuotesTableView({
         </Select>
       </div>
 
+      {canDelete && <BulkDeleteBar kind="quote" selection={selection} />}
+
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-16 text-center">
           <p className="text-sm font-medium text-foreground">No quotes found</p>
@@ -160,6 +187,16 @@ export function QuotesTableView({
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40">
+                {canDelete && (
+                  <TableHead className="w-10">
+                    <SelectCheckbox
+                      label="Select all quotes"
+                      checked={selection.allSelected}
+                      indeterminate={selection.someSelected}
+                      onChange={selection.toggleAll}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>Customer</TableHead>
                 <TableHead>Scheme</TableHead>
                 <TableHead>Reference</TableHead>
@@ -170,11 +207,21 @@ export function QuotesTableView({
             </TableHeader>
             <TableBody>
               {filtered.map((quote) => (
-                <TableRow key={quote.id}>
+                <TableRow key={quote.id} data-state={selection.isSelected(quote.id) ? "selected" : undefined}>
+                  {canDelete && (
+                    <TableCell>
+                      <SelectCheckbox
+                        label={`Select quote ${quote.reference}`}
+                        checked={selection.isSelected(quote.id)}
+                        onChange={() => selection.toggle(quote.id)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
+                    {!quote.seen && <UnseenDot />}
                     <Link
                       href={`/admin/quotes/${quote.id}`}
-                      className="font-medium text-foreground hover:text-primary hover:underline"
+                      className={`text-foreground hover:text-primary hover:underline ${quote.seen ? "font-medium" : "font-bold"}`}
                     >
                       {quote.userName}
                     </Link>
@@ -269,26 +316,14 @@ export function QuotesTableView({
         </DialogContent>
       </Dialog>
 
-      <Dialog
+      <ConfirmDeleteDialog
         open={deleteTarget !== null}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete {deleteTarget?.userName}&rsquo;s quote?</DialogTitle>
-            <DialogDescription>
-              This permanently removes the document from their account and deletes the
-              underlying file. This can&rsquo;t be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button variant="destructive" disabled={pending} onClick={confirmDelete}>
-              {pending ? "Deleting…" : "Delete permanently"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title={`Delete ${deleteTarget?.userName ?? "this customer"}'s quote?`}
+        description="This permanently removes the document from their account and deletes the file. It can't be undone."
+        onConfirm={() => deleteQuotes(deleteTarget ? [deleteTarget.id] : [])}
+        onDeleted={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

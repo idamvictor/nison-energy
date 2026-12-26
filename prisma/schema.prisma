@@ -43,7 +43,11 @@ model Lead {
   installDate  DateTime?
   engineer     String?
 
+  /// When someone on the team first opened it (Admin sidebar "unseen" badges).
+  seenAt DateTime?
+
   @@index([status])
+  @@index([seenAt])
   @@index([submittedAt])
   @@index([userId])
 }
@@ -103,7 +107,11 @@ model Order {
 
   @@index([email])
   @@index([userId])
+  /// When someone on the team first opened it (Admin sidebar "unseen" badges).
+  seenAt DateTime?
+
   @@index([status])
+  @@index([seenAt])
   @@index([createdAt])
 }
 
@@ -264,7 +272,11 @@ model QuoteDocument {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  /// When someone on the team first opened it (Admin sidebar "unseen" badges).
+  seenAt DateTime?
+
   @@index([status])
+  @@index([seenAt])
 }
 
 enum QuoteScheme {
@@ -544,7 +556,11 @@ model Survey {
 
   photos SurveyPhoto[]
 
+  /// When someone on the team first opened it (Admin sidebar "unseen" badges).
+  seenAt DateTime?
+
   @@index([status])
+  @@index([seenAt])
   @@index([email])
   @@index([submittedAt])
 }

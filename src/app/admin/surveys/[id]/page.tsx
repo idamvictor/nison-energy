@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SurveyStatusBadge } from "@/components/admin/surveys/survey-status-badge";
 import { SurveyReview, type ReviewGroup } from "@/components/admin/surveys/survey-review";
 import { requirePermission } from "@/lib/auth/session";
+import { can } from "@/lib/auth/permissions";
+import { MarkSeen } from "@/components/admin/shared/mark-seen";
+import { DeleteRecordButton } from "@/components/admin/shared/delete-record-button";
 import { getSurvey, surveyPhotoUrl } from "@/lib/surveys/queries";
 import {
   CABLE_OPTIONS,
@@ -28,7 +31,7 @@ function formatDateTime(d: Date) {
 }
 
 export default async function AdminSurveyPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePermission("surveys.review");
+  const me = await requirePermission("surveys.review");
   const { id } = await params;
   const survey = await getSurvey(id);
   if (!survey) notFound();
@@ -57,6 +60,7 @@ export default async function AdminSurveyPage({ params }: { params: Promise<{ id
           <ArrowLeft className="size-4" />
           Back to surveys
         </Link>
+        <MarkSeen kind="survey" id={survey.id} />
         <div className="flex items-center gap-3">
           <a
             href={`/api/admin/surveys/${survey.id}/pdf`}
@@ -67,6 +71,9 @@ export default async function AdminSurveyPage({ params }: { params: Promise<{ id
             Download PDF
           </a>
           <SurveyStatusBadge status={status} />
+          {can(me.role, "records.delete") && (
+            <DeleteRecordButton kind="survey" id={survey.id} label={`${survey.firstName} ${survey.lastName}`} />
+          )}
         </div>
       </div>
 

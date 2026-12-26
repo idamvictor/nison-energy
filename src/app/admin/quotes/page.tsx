@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Quotes | Admin" };
 
 export default async function AdminQuotesPage() {
   const [me, quotes] = await Promise.all([requireAdmin(), getAllQuotes()]);
-  return <QuotesTableView quotes={quotes} canDelete={can(me.role, "quotes.delete")} />;
+  return <QuotesTableView quotes={quotes} canDelete={can(me.role, "records.delete")} />;
 }

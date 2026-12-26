@@ -30,6 +30,8 @@ import {
   type PaymentStatus,
 } from "@/lib/orders/types";
 import { formatCurrency } from "@/lib/currency";
+import { StatStrip, UnseenDot } from "@/components/admin/shared/stat-strip";
+import { BulkDeleteBar, SelectCheckbox, useRowSelection } from "@/components/admin/shared/bulk-delete";
 
 function formatDate(date: Date) {
   return new Date(date).toLocaleDateString("en-GB", {
@@ -39,14 +41,16 @@ function formatDate(date: Date) {
   });
 }
 
-export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
+export function OrdersTableView({ orders, canDelete = false }: { orders: OrderWithItems[]; canDelete?: boolean }) {
   const [query, setQuery] = useState("");
+  const [unseenOnly, setUnseenOnly] = useState(false);
   const [status, setStatus] = useState<OrderStatus | "all">("all");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return orders.filter((order) => {
+      if (unseenOnly && order.seenAt) return false;
       const matchesStatus = status === "all" || order.status === status;
       const matchesPaymentStatus =
         paymentStatus === "all" || order.paymentStatus === paymentStatus;
@@ -54,7 +58,17 @@ export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
         `${order.reference} ${order.firstName} ${order.lastName} ${order.email}`.toLowerCase();
       return matchesStatus && matchesPaymentStatus && (q === "" || haystack.includes(q));
     });
-  }, [orders, query, status, paymentStatus]);
+  }, [orders, query, status, paymentStatus, unseenOnly]);
+
+  const selection = useRowSelection(filtered.map((o) => o.id));
+  const paid = orders.filter((o) => o.paymentStatus === "Paid");
+  const filterBy = (s: OrderStatus) => {
+    const on = !(status === s && paymentStatus === "Paid");
+    setUnseenOnly(false);
+    setStatus(on ? s : "all");
+    setPaymentStatus(on ? "Paid" : "all");
+  };
+  const isFilter = (s: OrderStatus) => status === s && paymentStatus === "Paid" && !unseenOnly;
 
   return (
     <div className="flex flex-col gap-5">
@@ -64,6 +78,25 @@ export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
           {orders.length} {orders.length === 1 ? "order" : "orders"} placed through checkout.
         </p>
       </div>
+
+      <StatStrip
+        cards={[
+          {
+            label: "Not opened yet",
+            value: orders.filter((o) => !o.seenAt).length,
+            attention: true,
+            active: unseenOnly,
+            onClick: () => {
+              setStatus("all");
+              setPaymentStatus("all");
+              setUnseenOnly(!unseenOnly);
+            },
+          },
+          { label: "Paid, to confirm", hint: "status Pending", value: paid.filter((o) => o.status === "Pending").length, attention: true, active: isFilter("Pending"), onClick: () => filterBy("Pending") },
+          { label: "Confirmed", hint: "to schedule", value: paid.filter((o) => o.status === "Confirmed").length, attention: true, active: isFilter("Confirmed"), onClick: () => filterBy("Confirmed") },
+          { label: "Scheduled", hint: "to install", value: paid.filter((o) => o.status === "Scheduled").length, active: isFilter("Scheduled"), onClick: () => filterBy("Scheduled") },
+        ]}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:w-72">
@@ -111,6 +144,8 @@ export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
         </Select>
       </div>
 
+      {canDelete && <BulkDeleteBar kind="order" selection={selection} />}
+
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-16 text-center">
           <p className="text-sm font-medium text-foreground">No orders found</p>
@@ -121,6 +156,16 @@ export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40">
+                {canDelete && (
+                  <TableHead className="w-10">
+                    <SelectCheckbox
+                      label="Select all orders"
+                      checked={selection.allSelected}
+                      indeterminate={selection.someSelected}
+                      onChange={selection.toggleAll}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>Reference</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Items</TableHead>
@@ -132,11 +177,21 @@ export function OrdersTableView({ orders }: { orders: OrderWithItems[] }) {
             </TableHeader>
             <TableBody>
               {filtered.map((order) => (
-                <TableRow key={order.id}>
+                <TableRow key={order.id} data-state={selection.isSelected(order.id) ? "selected" : undefined}>
+                  {canDelete && (
+                    <TableCell>
+                      <SelectCheckbox
+                        label={`Select order ${order.reference}`}
+                        checked={selection.isSelected(order.id)}
+                        onChange={() => selection.toggle(order.id)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
+                    {!order.seenAt && <UnseenDot />}
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="font-medium text-foreground hover:text-primary hover:underline"
+                      className={`text-foreground hover:text-primary hover:underline ${order.seenAt ? "font-medium" : "font-bold"}`}
                     >
                       {order.reference}
                     </Link>

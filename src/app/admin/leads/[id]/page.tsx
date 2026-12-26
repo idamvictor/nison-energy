@@ -7,6 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LeadStatusSelect } from "@/components/admin/leads/lead-status-select";
 import { InstallationTracker } from "@/components/admin/leads/installation-tracker";
 import { getLead } from "@/lib/leads/queries";
+import { getCurrentUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/permissions";
+import { MarkSeen } from "@/components/admin/shared/mark-seen";
+import { DeleteRecordButton } from "@/components/admin/shared/delete-record-button";
 
 export async function generateMetadata({
   params,
@@ -36,7 +40,7 @@ export default async function LeadDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const lead = await getLead(id);
+  const [lead, me] = await Promise.all([getLead(id), getCurrentUser()]);
 
   if (!lead) notFound();
 
@@ -50,7 +54,13 @@ export default async function LeadDetailPage({
           <ArrowLeft className="size-4" />
           Back to leads
         </Link>
-        <LeadStatusSelect leadId={lead.id} initialStatus={lead.status} />
+        <MarkSeen kind="lead" id={lead.id} />
+        <div className="flex items-center gap-3">
+          <LeadStatusSelect leadId={lead.id} initialStatus={lead.status} />
+          {can(me?.role, "records.delete") && (
+            <DeleteRecordButton kind="lead" id={lead.id} label={`${lead.firstName} ${lead.lastName}`} />
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]">

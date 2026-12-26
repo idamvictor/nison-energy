@@ -43,6 +43,8 @@ export type AdminQuoteRow = QuoteDocumentView & {
   userName: string;
   userEmail: string;
   input: Record<string, unknown>;
+  /** Opened by someone on the team (Admin "unseen" badges). */
+  seen: boolean;
 };
 
 export type QuoteActionResult = { ok: true } | { ok: false; error: string };

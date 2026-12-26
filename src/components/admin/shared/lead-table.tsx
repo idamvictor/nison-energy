@@ -13,6 +13,8 @@ import {
 import { StatusBadge } from "@/components/admin/shared/status-badge";
 import type { AdminLead } from "@/lib/leads/types";
 import { DEAL_AREA } from "@/lib/deals/current";
+import { SelectCheckbox, type RowSelection } from "@/components/admin/shared/bulk-delete";
+import { UnseenDot } from "@/components/admin/shared/stat-strip";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
@@ -22,7 +24,14 @@ function formatDate(iso: string) {
   });
 }
 
-export function LeadTable({ leads }: { leads: AdminLead[] }) {
+export function LeadTable({
+  leads,
+  selection,
+}: {
+  leads: AdminLead[];
+  /** Tick boxes for bulk delete (Super admin, leads page only). */
+  selection?: RowSelection;
+}) {
   if (leads.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-16 text-center">
@@ -39,6 +48,16 @@ export function LeadTable({ leads }: { leads: AdminLead[] }) {
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/40">
+            {selection && (
+              <TableHead className="w-10">
+                <SelectCheckbox
+                  label="Select all leads"
+                  checked={selection.allSelected}
+                  indeterminate={selection.someSelected}
+                  onChange={selection.toggleAll}
+                />
+              </TableHead>
+            )}
             <TableHead>Name</TableHead>
             <TableHead>Contact</TableHead>
             <TableHead>Enquiry</TableHead>
@@ -48,11 +67,21 @@ export function LeadTable({ leads }: { leads: AdminLead[] }) {
         </TableHeader>
         <TableBody>
           {leads.map((lead) => (
-            <TableRow key={lead.id} className="cursor-default">
+            <TableRow key={lead.id} className="cursor-default" data-state={selection?.isSelected(lead.id) ? "selected" : undefined}>
+              {selection && (
+                <TableCell>
+                  <SelectCheckbox
+                    label={`Select ${lead.firstName} ${lead.lastName}`}
+                    checked={selection.isSelected(lead.id)}
+                    onChange={() => selection.toggle(lead.id)}
+                  />
+                </TableCell>
+              )}
               <TableCell>
+                {lead.seen === false && <UnseenDot />}
                 <Link
                   href={`/admin/leads/${lead.id}`}
-                  className="font-medium text-foreground hover:text-primary hover:underline"
+                  className={`text-foreground hover:text-primary hover:underline ${lead.seen === false ? "font-bold" : "font-medium"}`}
                 >
                   {lead.firstName} {lead.lastName}
                 </Link>

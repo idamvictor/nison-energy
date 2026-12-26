@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QuoteStatusBadge } from "@/components/admin/quotes/quote-status-badge";
 import { QuoteReviewActions } from "@/components/admin/quotes/quote-review-actions";
-import { DeleteQuoteButton } from "@/components/admin/quotes/delete-quote-button";
+import { MarkSeen } from "@/components/admin/shared/mark-seen";
+import { DeleteRecordButton } from "@/components/admin/shared/delete-record-button";
 import { getQuote } from "@/lib/quotes/queries";
 import { requireAdmin } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
@@ -75,6 +76,7 @@ export default async function QuoteDetailPage({
           <ArrowLeft className="size-4" />
           Back to quotes
         </Link>
+        <MarkSeen kind="quote" id={quote.id} />
         <QuoteStatusBadge status={quote.status} />
       </div>
 
@@ -157,10 +159,10 @@ export default async function QuoteDetailPage({
               <CardTitle>Danger zone</CardTitle>
             </CardHeader>
             <CardContent>
-              {can(me.role, "quotes.delete") ? (
-                <DeleteQuoteButton quoteId={quote.id} reference={quote.reference} />
+              {can(me.role, "records.delete") ? (
+                <DeleteRecordButton kind="quote" id={quote.id} label={quote.reference} className="w-full justify-start" />
               ) : (
-                <p className="text-sm text-muted-foreground">Only admins can delete quotes.</p>
+                <p className="text-sm text-muted-foreground">Only the Super admin can delete quotes.</p>
               )}
             </CardContent>
           </Card>

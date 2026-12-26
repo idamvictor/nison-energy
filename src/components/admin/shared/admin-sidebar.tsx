@@ -39,6 +39,8 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { can, type Permission } from "@/lib/auth/permissions";
+import type { AdminBadgeCounts } from "@/lib/admin/badge-types";
+import { useBadgeCounts } from "@/components/admin/shared/use-badge-counts";
 import { cn } from "@/lib/utils";
 
 const overviewLinks = [
@@ -65,24 +67,21 @@ function navItemClass(active: boolean) {
 }
 
 export function AdminSidebar({
-  newLeadCount = 0,
-  pendingOrderCount = 0,
-  pendingQuoteCount = 0,
-  pendingPriceReviewCount = 0,
-  submittedSurveyCount = 0,
+  initialCounts,
   role,
 }: {
-  newLeadCount?: number;
-  pendingOrderCount?: number;
-  pendingQuoteCount?: number;
-  /** Client price-review submissions waiting for approval. */
-  pendingPriceReviewCount?: number;
-  /** Virtual surveys waiting for review. */
-  submittedSurveyCount?: number;
+  /** Unseen counts from the server; kept live by useBadgeCounts. */
+  initialCounts: AdminBadgeCounts;
   /** The signed-in team member's role — hides sections they can't use. */
   role: string;
 }) {
   const pathname = usePathname();
+  const counts = useBadgeCounts(initialCounts);
+  const newLeadCount = counts.leads;
+  const pendingOrderCount = counts.orders;
+  const pendingQuoteCount = counts.quotes;
+  const pendingPriceReviewCount = counts.priceReviews;
+  const submittedSurveyCount = counts.surveys;
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
     // Per-product edit pages still live under their original category

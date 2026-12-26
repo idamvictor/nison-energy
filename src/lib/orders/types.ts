@@ -82,6 +82,8 @@ export type OrderRecord = {
   userId: string | null;
   createdAt: Date;
   updatedAt: Date;
+  /** When someone on the team first opened it (Admin "unseen" badges). */
+  seenAt?: Date | null;
 };
 
 export type OrderWithItems = OrderRecord & { items: OrderItemRecord[] };

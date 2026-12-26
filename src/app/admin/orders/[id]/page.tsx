@@ -20,6 +20,9 @@ import { SupplierOrderCard } from "@/components/admin/orders/supplier-order-card
 import { OrderSurveyCard } from "@/components/admin/orders/order-survey-card";
 import { getStaffEmails } from "@/lib/email/recipients";
 import { getCurrentUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/permissions";
+import { MarkSeen } from "@/components/admin/shared/mark-seen";
+import { DeleteRecordButton } from "@/components/admin/shared/delete-record-button";
 import type { OrderStatus } from "@/lib/orders/types";
 import { formatCurrency } from "@/lib/currency";
 
@@ -100,12 +103,16 @@ export default async function OrderDetailPage({
           <ArrowLeft className="size-4" />
           Back to orders
         </Link>
+        <MarkSeen kind="order" id={order.id} />
         <div className="flex items-center gap-3">
           <PaymentStatusBadge status={order.paymentStatus} />
           <OrderStatusSelect
             orderId={order.id}
             initialStatus={order.status as OrderStatus}
           />
+          {can(me?.role, "records.delete") && (
+            <DeleteRecordButton kind="order" id={order.id} label={order.reference} />
+          )}
         </div>
       </div>
 

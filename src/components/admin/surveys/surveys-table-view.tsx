@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SurveyStatusBadge } from "@/components/admin/surveys/survey-status-badge";
 import { SURVEY_STATUS_LABEL, type SurveyStatus } from "@/lib/surveys/types";
+import { StatStrip, UnseenDot } from "@/components/admin/shared/stat-strip";
+import { BulkDeleteBar, SelectCheckbox, useRowSelection } from "@/components/admin/shared/bulk-delete";
 
 export type AdminSurveyRow = {
   id: string;
@@ -24,6 +26,8 @@ export type AdminSurveyRow = {
   status: SurveyStatus;
   submittedAt: string | null;
   updatedAt: string;
+  /** Submitted and not opened by the team yet (Admin "unseen" badges). */
+  unseen: boolean;
 };
 
 const STATUSES = Object.keys(SURVEY_STATUS_LABEL) as SurveyStatus[];
@@ -32,18 +36,27 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function SurveysTableView({ surveys }: { surveys: AdminSurveyRow[] }) {
+export function SurveysTableView({ surveys, canDelete = false }: { surveys: AdminSurveyRow[]; canDelete?: boolean }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<SurveyStatus | "all">("all");
+  const [unseenOnly, setUnseenOnly] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return surveys.filter((s) => {
+      if (unseenOnly && !s.unseen) return false;
       if (status !== "all" && s.status !== status) return false;
       if (!q) return true;
       return `${s.name} ${s.email} ${s.phone} ${s.postcode}`.toLowerCase().includes(q);
     });
-  }, [surveys, query, status]);
+  }, [surveys, query, status, unseenOnly]);
+
+  const selection = useRowSelection(filtered.map((s) => s.id));
+  const countOf = (st: SurveyStatus) => surveys.filter((s) => s.status === st).length;
+  const pickStatus = (st: SurveyStatus) => {
+    setUnseenOnly(false);
+    setStatus(status === st ? "all" : st);
+  };
 
   const waiting = surveys.filter((s) => s.status === "Submitted").length;
 
@@ -56,6 +69,24 @@ export function SurveysTableView({ surveys }: { surveys: AdminSurveyRow[] }) {
           {waiting > 0 && ` · ${waiting} waiting for review`}
         </p>
       </div>
+
+      <StatStrip
+        cards={[
+          {
+            label: "Not opened yet",
+            value: surveys.filter((s) => s.unseen).length,
+            attention: true,
+            active: unseenOnly,
+            onClick: () => {
+              setStatus("all");
+              setUnseenOnly(!unseenOnly);
+            },
+          },
+          { label: "Submitted", hint: "to review", value: countOf("Submitted"), attention: true, active: status === "Submitted", onClick: () => pickStatus("Submitted") },
+          { label: "Needs photos", hint: "waiting on the customer", value: countOf("NeedsPhotos"), active: status === "NeedsPhotos", onClick: () => pickStatus("NeedsPhotos") },
+          { label: "Drafts", hint: "started, not submitted", value: countOf("Draft"), active: status === "Draft", onClick: () => pickStatus("Draft") },
+        ]}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:w-72">
@@ -82,6 +113,8 @@ export function SurveysTableView({ surveys }: { surveys: AdminSurveyRow[] }) {
         </Select>
       </div>
 
+      {canDelete && <BulkDeleteBar kind="survey" selection={selection} />}
+
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-16 text-center">
           <p className="text-sm font-medium text-foreground">No surveys found</p>
@@ -94,6 +127,16 @@ export function SurveysTableView({ surveys }: { surveys: AdminSurveyRow[] }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40">
+                {canDelete && (
+                  <TableHead className="w-10">
+                    <SelectCheckbox
+                      label="Select all surveys"
+                      checked={selection.allSelected}
+                      indeterminate={selection.someSelected}
+                      onChange={selection.toggleAll}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>Customer</TableHead>
                 <TableHead>Charger</TableHead>
                 <TableHead>Postcode</TableHead>
@@ -104,11 +147,21 @@ export function SurveysTableView({ surveys }: { surveys: AdminSurveyRow[] }) {
             </TableHeader>
             <TableBody>
               {filtered.map((s) => (
-                <TableRow key={s.id}>
+                <TableRow key={s.id} data-state={selection.isSelected(s.id) ? "selected" : undefined}>
+                  {canDelete && (
+                    <TableCell>
+                      <SelectCheckbox
+                        label={`Select survey from ${s.name}`}
+                        checked={selection.isSelected(s.id)}
+                        onChange={() => selection.toggle(s.id)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
+                    {s.unseen && <UnseenDot />}
                     <Link
                       href={`/admin/surveys/${s.id}`}
-                      className="font-medium text-foreground hover:text-primary-ink hover:underline"
+                      className={`text-foreground hover:text-primary-ink hover:underline ${s.unseen ? "font-bold" : "font-medium"}`}
                     >
                       {s.name}
                     </Link>

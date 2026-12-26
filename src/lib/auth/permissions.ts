@@ -2,10 +2,11 @@
 // admin check (server guards, API routes, sidebar, buttons). Safe to import
 // from client components.
 //
-//   superadmin  everything, including the Price list (exactly one: the owner)
+//   superadmin  everything, including the Price list and deleting orders,
+//               leads, surveys and quotes (exactly one: the owner)
 //   admin       everything except the Price list
 //   staff       sees the admin; edits products, blog, leads, orders, quotes —
-//               but not prices, quote deletion or the team
+//               but not prices, deleting records or the team
 //   user        customers — no admin access
 
 export const teamRoles = ["superadmin", "admin", "staff"] as const;
@@ -29,6 +30,7 @@ export type Permission =
   | "quotes.review"
   | "surveys.review"
   | "quotes.delete"
+  | "records.delete"
   | "users.view"
   | "team.manage"
   | "alerts.staff"
@@ -53,7 +55,9 @@ const PERMISSIONS: Record<Permission, TeamRole[]> = {
   "quotes.review": ALL,
   // Admin ▸ Surveys: view customer home surveys, approve or ask for retakes.
   "surveys.review": ALL,
-  "quotes.delete": ADMINS,
+  // Deleting is permanent (test-data clean-up) — the Super admin only.
+  "quotes.delete": ["superadmin"],
+  "records.delete": ["superadmin"],
   "users.view": ALL,
   "team.manage": ADMINS,
   "alerts.staff": ALL,

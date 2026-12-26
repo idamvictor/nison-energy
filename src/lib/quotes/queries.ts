@@ -44,6 +44,7 @@ export const getQuote = cache(async (id: string): Promise<AdminQuoteRow | null> 
     userName: row.user.name,
     userEmail: row.user.email,
     input: row.input as Record<string, unknown>,
+    seen: row.seenAt != null,
   };
 });
 
@@ -60,6 +61,7 @@ export const getAllQuotes = cache(
       userName: row.user.name,
       userEmail: row.user.email,
       input: row.input as Record<string, unknown>,
+      seen: row.seenAt != null,
     }));
   },
 );

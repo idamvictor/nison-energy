@@ -52,6 +52,8 @@ export type AdminLead = {
   additionalInformation?: string;
   status: LeadStatus;
   submittedAt: string;
+  /** Opened by someone on the team (Admin "unseen" badges). */
+  seen?: boolean;
   // Only present once a lead is Won — tracks the OZEV grant/installation
   // journey that follows the sale, separate from the sales-pipeline status.
   installation?: InstallationDetails;

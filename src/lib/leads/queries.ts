@@ -53,6 +53,7 @@ export function dbLeadToAdminLead(row: Lead): AdminLead {
     additionalInformation: row.additionalInformation ?? undefined,
     status: row.status as LeadStatus,
     submittedAt: row.submittedAt.toISOString(),
+    seen: row.seenAt != null,
     installation,
   };
 }

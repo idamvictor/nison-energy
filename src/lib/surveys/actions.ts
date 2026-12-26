@@ -165,7 +165,7 @@ export async function submitSurvey(token: string): Promise<{ ok: true } | Fail> 
   const flagged = survey.photos.filter((p) => p.flagged);
   await prisma.$transaction([
     prisma.surveyPhoto.deleteMany({ where: { id: { in: flagged.map((p) => p.id) } } }),
-    prisma.survey.update({ where: { id: survey.id }, data: { status: "Submitted", submittedAt: new Date(), orderId } }),
+    prisma.survey.update({ where: { id: survey.id }, data: { status: "Submitted", submittedAt: new Date(), orderId, seenAt: null } }),
   ]);
   revalidateAdmin(survey.id);
 

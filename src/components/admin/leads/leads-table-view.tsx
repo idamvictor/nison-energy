@@ -14,18 +14,22 @@ import {
 import { LeadTable } from "@/components/admin/shared/lead-table";
 import { leadStatuses, type AdminLead, type LeadStatus } from "@/lib/leads/types";
 import { DEAL_AREA } from "@/lib/deals/current";
+import { StatStrip } from "@/components/admin/shared/stat-strip";
+import { BulkDeleteBar, useRowSelection } from "@/components/admin/shared/bulk-delete";
 
 // Values double as the trigger text.
 type Source = "All sources" | "Deal of the Month" | "Other enquiries";
 
-export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
+export function LeadsTableView({ leads, canDelete = false }: { leads: AdminLead[]; canDelete?: boolean }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<LeadStatus | "all">("all");
+  const [unseenOnly, setUnseenOnly] = useState(false);
   const [source, setSource] = useState<Source>("All sources");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return leads.filter((lead) => {
+      if (unseenOnly && lead.seen !== false) return false;
       const matchesStatus = status === "all" || lead.status === status;
       const isDeal = lead.areaOfEnquiry === DEAL_AREA;
       const matchesSource = source === "All sources" || (source === "Deal of the Month" ? isDeal : !isDeal);
@@ -33,7 +37,14 @@ export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
         `${lead.firstName} ${lead.lastName} ${lead.email} ${lead.companyName ?? ""}`.toLowerCase();
       return matchesStatus && matchesSource && (q === "" || haystack.includes(q));
     });
-  }, [leads, query, status, source]);
+  }, [leads, query, status, source, unseenOnly]);
+
+  const selection = useRowSelection(filtered.map((l) => l.id));
+  const countOf = (s: LeadStatus) => leads.filter((l) => l.status === s).length;
+  const pickStatus = (s: LeadStatus) => {
+    setUnseenOnly(false);
+    setStatus(status === s ? "all" : s);
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -43,6 +54,24 @@ export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
           {leads.length} {leads.length === 1 ? "enquiry" : "enquiries"} submitted through the site.
         </p>
       </div>
+
+      <StatStrip
+        cards={[
+          {
+            label: "Not opened yet",
+            value: leads.filter((l) => l.seen === false).length,
+            attention: true,
+            active: unseenOnly,
+            onClick: () => {
+              setStatus("all");
+              setUnseenOnly(!unseenOnly);
+            },
+          },
+          { label: "New", hint: "not contacted yet", value: countOf("New"), attention: true, active: status === "New", onClick: () => pickStatus("New") },
+          { label: "Contacted", hint: "waiting to quote", value: countOf("Contacted"), active: status === "Contacted", onClick: () => pickStatus("Contacted") },
+          { label: "Quoted", hint: "waiting on the customer", value: countOf("Quoted"), active: status === "Quoted", onClick: () => pickStatus("Quoted") },
+        ]}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:w-72">
@@ -85,7 +114,8 @@ export function LeadsTableView({ leads }: { leads: AdminLead[] }) {
         </div>
       </div>
 
-      <LeadTable leads={filtered} />
+      {canDelete && <BulkDeleteBar kind="lead" selection={selection} />}
+      <LeadTable leads={filtered} selection={canDelete ? selection : undefined} />
     </div>
   );
 }

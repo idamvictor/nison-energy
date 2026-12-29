@@ -26,6 +26,8 @@ export function SignInForm() {
   const redirectParam = searchParams.get("redirect");
   const redirectTo = safeRedirect(redirectParam);
   const justReset = searchParams.get("reset") === "1";
+  // Came from checkout: an account is optional, so offer the way straight back.
+  const fromCheckout = redirectTo.startsWith("/checkout");
 
   const [mode, setMode] = useState<Mode>("sign-in");
   const [name, setName] = useState("");
@@ -83,6 +85,15 @@ export function SignInForm() {
             : "Sign in to track your orders, installation and grant."
         }
       />
+
+      {fromCheckout && (
+        <p className="-mt-4 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+          Checking out? You don&apos;t need an account.{" "}
+          <Link href="/checkout" className="font-medium text-foreground underline underline-offset-2 hover:text-primary-ink">
+            Continue as guest
+          </Link>
+        </p>
+      )}
 
       <div
         role="tablist"

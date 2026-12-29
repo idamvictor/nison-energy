@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PostcodeInput } from "@/components/shared/postcode-input";
 import { AddressLookup } from "@/components/shared/address-lookup";
-import { AccountRow, GuestOrSignIn } from "@/components/checkout/customer-step";
+import { AccountRow, SignInLink } from "@/components/checkout/customer-step";
 import { FIELD_INPUT, FloatField } from "@/components/checkout/float-field";
 import { ExtrasPicker } from "@/components/checkout/extras-picker";
 import { useCheckoutSession } from "@/components/checkout/use-checkout-session";
@@ -90,8 +90,6 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [summaryOpen, setSummaryOpen] = useState(false);
-  // Guests pick "Continue as guest" to reveal the email field.
-  const [guestChosen, setGuestChosen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   // Everything typed is saved in this browser as it's typed
   // (src/lib/checkout/form-store.ts), so a reload or a trip back to the cart
@@ -118,7 +116,8 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   const billingAddress = form.billingAddress ?? "";
   const billingAddressLine2 = form.billingAddressLine2 ?? "";
   const postcodeValid = UK_POSTCODE_RE.test(postcode.trim());
-  const showEmail = !defaults?.email && (guestChosen || form.email !== undefined);
+  // Guest is the default: no account needed, the email field shows straight away.
+  const showEmail = !defaults?.email;
 
   const lines = items
     .map((item) => resolveCartItem(item))
@@ -320,8 +319,6 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   /** Card path: validate + save our form on the draft, then hand it to Stripe. */
   async function preparePayment(): Promise<PayDetails | null> {
     const formEl = formRef.current;
-    // Not chosen yet: open the guest email field so its error can show too.
-    if (!defaults?.email && !showEmail) setGuestChosen(true);
     if (!formEl || !session || !validateAll()) return null;
     if (payMethod === "card" && !methodComplete) {
       setError("Enter your card number, expiry date and security code.");
@@ -354,9 +351,7 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
   const readyToPay = check.ok && (payMethod !== "card" || methodComplete);
   const missingFields = Object.keys(errors).filter((f) => f !== "acceptedTerms");
   const payHint =
-    !defaults?.email && !showEmail
-      ? "Choose “Continue as guest” or sign in to continue."
-      : missingFields.length > 0
+    missingFields.length > 0
         ? "Fill in all required fields to continue."
         : errors.acceptedTerms
           ? "Tick the Terms and Conditions to continue."
@@ -709,7 +704,6 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                   // Only quote-only carts submit the form ("Place Order");
                   // payable carts pay through Stripe.
                   if (!hasQuoteOnlyItems) return;
-                  if (!defaults?.email && !showEmail) setGuestChosen(true);
                   if (!validateAll()) return;
                   const payload = buildPayload(new FormData(e.currentTarget));
                   setError(null);
@@ -780,12 +774,8 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                   <div className="flex items-baseline justify-between">
                     <h2 className="text-[20px] leading-6 font-medium text-white">Contact</h2>
                   </div>
-                  {defaults?.email ? (
-                    <AccountRow email={defaults.email} />
-                  ) : (
-                    <GuestOrSignIn guest={showEmail} onGuest={() => setGuestChosen(true)} />
-                  )}
-                  {/* Signed in: the account email is sent, not shown. */}
+                  {defaults?.email && <AccountRow email={defaults.email} />}
+                  {/* Signed in: the account email is sent, not shown. Guests type it here. */}
                   <div className={cn("grid gap-2.5", !showEmail && "hidden")}>
                     <FloatField label="Email" filled={email !== ""} error={err("email")}>
                       <Input
@@ -798,6 +788,7 @@ export function CheckoutClient({ extras, defaults }: { extras: CheckoutExtra[]; 
                         onChange={(e) => setForm({ email: e.target.value })}
                       />
                     </FloatField>
+                    <SignInLink />
                   </div>
                 </section>
 

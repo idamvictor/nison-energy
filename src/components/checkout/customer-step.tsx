@@ -10,33 +10,20 @@ import { withRedirect } from "@/lib/auth/redirect";
 import { useCheckoutForm } from "@/lib/checkout/form-store";
 
 /**
- * Guest or sign in, as two tiles. Guest is the default (no account needed);
- * signing in fills the form from the account and links the order to it.
+ * Guests check out straight away (no account needed); this small line under
+ * the email field is for customers who'd rather use their saved details.
  */
-export function GuestOrSignIn({ guest, onGuest }: { guest: boolean; onGuest: () => void }) {
+export function SignInLink() {
   return (
-    <div className="grid grid-cols-2 gap-2.5">
-      <button
-        type="button"
-        aria-pressed={guest}
-        onClick={onGuest}
-        className={
-          guest
-            ? "rounded-[12px] border-2 border-white bg-white/10 px-3.5 py-3 text-left"
-            : "rounded-[12px] border border-white/25 px-3.5 py-3 text-left transition-colors hover:border-white/60 hover:bg-white/5"
-        }
-      >
-        <p className="text-sm font-medium text-white">Continue as guest</p>
-        <p className="mt-0.5 text-xs text-white/65">No account needed</p>
-      </button>
+    <p className="text-sm text-white/65">
+      Have an account?{" "}
       <Link
         href={withRedirect("/sign-in", "/checkout")}
-        className="rounded-[12px] border border-white/25 px-3.5 py-3 transition-colors hover:border-white/60 hover:bg-white/5"
+        className="font-medium text-white underline underline-offset-2 hover:text-white/80"
       >
-        <p className="text-sm font-medium text-white">Sign in</p>
-        <p className="mt-0.5 text-xs text-white/65">Use your saved details</p>
+        Sign in
       </Link>
-    </div>
+    </p>
   );
 }
 

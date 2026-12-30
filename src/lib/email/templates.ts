@@ -740,6 +740,28 @@ export async function surveyStartedEmail(s: SurveyEmailInput, copy?: TemplateCop
   };
 }
 
+/** Staff-sent nudge for an unfinished survey, with a fresh link and what's still missing. */
+export async function surveyReminderEmail(
+  s: SurveyEmailInput & { missing: string[] },
+  copy?: TemplateCopy,
+): Promise<EmailContent> {
+  const c = await copyFor("survey-reminder", copy);
+  const v = { ...globalVars(), firstName: s.firstName, surveyUrl: s.surveyUrl ?? "" };
+  const todo = s.missing.length
+    ? callout(
+        `<strong style="color:${INK}">Still to do</strong><br>${s.missing.map((m) => `&bull; ${esc(m)}`).join("<br>")}`,
+      )
+    : "";
+  return {
+    subject: plain(c.subject, v),
+    html: emailLayout({
+      heading: plain(c.heading, v),
+      bodyHtml: [row(rich(c.paragraph1, v)), todo, row(rich(c.paragraph2, v))].join(""),
+      cta: { label: plain(c.button, v), href: s.surveyUrl ?? PUBLIC_ORIGIN },
+    }),
+  };
+}
+
 export async function surveySubmittedEmail(s: SurveyEmailInput, copy?: TemplateCopy): Promise<EmailContent> {
   const c = await copyFor("survey-submitted", copy);
   const v = { ...globalVars(), firstName: s.firstName, surveyUrl: s.surveyUrl ?? "" };

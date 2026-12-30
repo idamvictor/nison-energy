@@ -13,6 +13,7 @@ import {
   staffSurveySubmitted,
   surveyApprovedEmail,
   surveyNeedsPhotosEmail,
+  surveyReminderEmail,
   surveyStartedEmail,
   surveySubmittedEmail,
 } from "@/lib/email/templates";
@@ -209,6 +210,42 @@ export async function approveSurvey(id: string): Promise<{ ok: true } | Fail> {
     await sendEmail({
       to: survey.email,
       ...(await surveyApprovedEmail({ id, firstName: survey.firstName, lastName: survey.lastName, email: survey.email, phone: survey.phone })),
+    });
+  });
+  return { ok: true };
+}
+
+/**
+ * Nudge a customer who left their survey unfinished (Draft only). Tokens are
+ * stored hashed, so this issues a fresh resume link (the old one stops working)
+ * and emails it with what's still missing.
+ */
+export async function sendSurveyReminder(id: string): Promise<{ ok: true } | Fail> {
+  await requirePermission("surveys.review");
+  const survey = await prisma.survey.findUnique({ where: { id }, include: { photos: true } });
+  if (!survey) return { ok: false, error: "Survey not found." };
+  if (survey.status !== "Draft") return { ok: false, error: "Reminders are only for surveys still being filled in." };
+  if (!(await checkRateLimit(`survey-remind:${id}`, { limit: 1, windowMs: 10 * 60_000 }))) {
+    return { ok: false, error: "A reminder was just sent — wait 10 minutes before sending another." };
+  }
+
+  const { token, tokenHash, expires } = newSurveyToken();
+  await prisma.survey.update({ where: { id }, data: { tokenHash, tokenExpires: expires } });
+  revalidateAdmin(id);
+
+  const missing = surveyGaps(survey);
+  after(async () => {
+    await sendEmail({
+      to: survey.email,
+      ...(await surveyReminderEmail({
+        id,
+        firstName: survey.firstName,
+        lastName: survey.lastName,
+        email: survey.email,
+        phone: survey.phone,
+        surveyUrl: absoluteResumeUrl(token),
+        missing,
+      })),
     });
   });
   return { ok: true };

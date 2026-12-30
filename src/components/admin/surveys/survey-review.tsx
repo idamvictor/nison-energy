@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, Flag, LoaderCircle, Send, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Flag, LoaderCircle, Mail, Send, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { approveSurvey, requestSurveyPhotos, setSurveyPhotoFlag } from "@/lib/surveys/actions";
+import { approveSurvey, requestSurveyPhotos, sendSurveyReminder, setSurveyPhotoFlag } from "@/lib/surveys/actions";
 import type { SurveyStatus } from "@/lib/surveys/types";
 import { cn } from "@/lib/utils";
 
@@ -27,10 +27,12 @@ export function SurveyReview({
   surveyId,
   status,
   groups,
+  customerName,
 }: {
   surveyId: string;
   status: SurveyStatus;
   groups: ReviewGroup[];
+  customerName: string;
 }) {
   const router = useRouter();
   const [flags, setFlags] = useState<Record<string, boolean>>(() =>
@@ -39,6 +41,8 @@ export function SurveyReview({
   const [busyPhoto, setBusyPhoto] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [remindOpen, setRemindOpen] = useState(false);
+  const [reminded, setReminded] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -80,6 +84,20 @@ export function SurveyReview({
     });
   }
 
+  function sendReminder() {
+    setError(null);
+    startTransition(async () => {
+      const res = await sendSurveyReminder(surveyId);
+      if (!res.ok) {
+        setRemindOpen(false);
+        return setError(res.error);
+      }
+      setRemindOpen(false);
+      setReminded(true);
+      router.refresh();
+    });
+  }
+
   const step = useCallback(
     (dir: 1 | -1) => setLightbox((i) => (i === null ? i : (i + dir + all.length) % all.length)),
     [all.length],
@@ -112,9 +130,18 @@ export function SurveyReview({
               ? flaggedCount > 0
                 ? `${flaggedCount} photo${flaggedCount === 1 ? "" : "s"} flagged for retake.`
                 : "Flag any unclear photo, then request retakes — or approve."
-              : "Flag photos below to prepare a retake request."}
+              : status === "Draft"
+                ? reminded
+                  ? "Reminder sent with a fresh link to finish their survey."
+                  : "Send a reminder if they seem to have stopped."
+                : "Flag photos below to prepare a retake request."}
           </p>
         </div>
+        {status === "Draft" && (
+          <Button variant="outline" disabled={pending} onClick={() => setRemindOpen(true)}>
+            <Mail /> Send reminder
+          </Button>
+        )}
         {canAct && (
           <div className="flex gap-2">
             <Button variant="outline" disabled={pending || flaggedCount === 0} onClick={() => setRequestOpen(true)}>
@@ -247,6 +274,25 @@ export function SurveyReview({
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reminder for an unfinished survey */}
+      <Dialog open={remindOpen} onOpenChange={setRemindOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send a reminder</DialogTitle>
+            <DialogDescription>
+              Email {customerName} a fresh link to finish their survey, with a list of what is still missing. Their
+              old link will stop working.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+            <Button disabled={pending} onClick={sendReminder}>
+              {pending ? <LoaderCircle className="animate-spin" /> : <Send />} Send reminder
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

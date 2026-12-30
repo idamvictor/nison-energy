@@ -15,6 +15,7 @@ import {
   quoteRejectedEmail,
   welcomeEmail,
   surveyStartedEmail,
+  surveyReminderEmail,
   surveySubmittedEmail,
   surveyNeedsPhotosEmail,
   surveyApprovedEmail,
@@ -162,6 +163,8 @@ export async function renderSample(key: string, variant: string, copy: TemplateC
       return quoteRejectedEmail({ ...sampleQuote, rejectionReason: variant === "no-reason" ? null : sampleQuote.rejectionReason }, copy);
     case "survey-started":
       return surveyStartedEmail(sampleSurvey, copy);
+    case "survey-reminder":
+      return surveyReminderEmail({ ...sampleSurvey, missing: ["Add the required photos", "Add your 13-digit MPAN"] }, copy);
     case "survey-submitted":
       return surveySubmittedEmail(sampleSurvey, copy);
     case "survey-needs-photos":

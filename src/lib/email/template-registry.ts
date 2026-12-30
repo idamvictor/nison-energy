@@ -81,6 +81,25 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
     ],
   },
   {
+    key: "survey-reminder",
+    label: "Survey reminder",
+    group: "Surveys",
+    trigger: "Staff click \"Send reminder\" on an unfinished survey (a fresh private link)",
+    placeholders: surveyPlaceholders,
+    automatic: ["Logo and footer", "\"Still to do\" list (what's missing)", "Continue button (their private link)"],
+    fields: [
+      subject("Your home survey is waiting for you"),
+      heading("Just a few steps left, {firstName}"),
+      para(
+        "paragraph1",
+        "Paragraph 1",
+        "We're waiting for your virtual home survey so we can confirm your installation. Everything you've added so far is saved, just pick up where you left off.",
+      ),
+      para("paragraph2", "Paragraph 2", "Need a hand? [Message us on WhatsApp]({whatsappUrl}) and we'll help."),
+      button("Finish my survey"),
+    ],
+  },
+  {
     key: "survey-submitted",
     label: "Survey submitted",
     group: "Surveys",

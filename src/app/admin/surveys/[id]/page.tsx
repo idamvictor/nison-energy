@@ -159,7 +159,7 @@ export default async function AdminSurveyPage({ params }: { params: Promise<{ id
         </Card>
       </div>
 
-      <SurveyReview key={`${survey.status}-${survey.updatedAt.getTime()}`} surveyId={survey.id} status={status} groups={groups} />
+      <SurveyReview key={`${survey.status}-${survey.updatedAt.getTime()}`} surveyId={survey.id} status={status} groups={groups} customerName={survey.firstName} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ export const COMPANY = {
   email: "info@ocunioenergy.com",
   // WhatsApp (07525 567054) — digits only, international format for wa.me.
   whatsapp: "447525567054",
+  whatsappDisplay: "07525 567054",
   // Normal landline, shown in the help banner.
   phone: "0330 633 0252",
   phoneTel: "+443306330252",

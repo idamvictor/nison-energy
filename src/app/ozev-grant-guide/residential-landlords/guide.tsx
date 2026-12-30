@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 
+import { SurveyCtaCard } from "@/components/grant-guide/survey-cta-card";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import {
@@ -337,6 +338,8 @@ export default function ResidentialLandlordsGuide({
               </CardContent>
             </Card>
           </Reveal>
+
+          <SurveyCtaCard className="mt-6" />
 
           {outcome === "pass" && (
             <div ref={guideRef} className="mt-14 scroll-mt-24">
@@ -739,6 +742,8 @@ export default function ResidentialLandlordsGuide({
               </Reveal>
             </div>
           )}
+
+          <SurveyCtaCard className="mt-10" />
         </div>
       </main>
       <SiteFooter />

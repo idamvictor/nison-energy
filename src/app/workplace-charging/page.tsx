@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { SiteHeader } from "@/components/shared/site-header";
-import { CategoryHero } from "@/components/shared/category-hero";
+import { ChargerHero, type HeroHighlight } from "@/components/shared/charger-hero";
 import { CommercialCatalog } from "@/components/workplace-charging/commercial-catalog";
 import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,21 @@ import { HelpSection } from "@/components/shared/help-section";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { commercialFaqCategories } from "@/lib/content/faqs";
 import { getCommercialCatalog } from "@/lib/catalog/queries";
+import { BadgePoundSterling, CarFront, Gauge, MessageCircle } from "lucide-react";
+import { COMPANY } from "@/lib/company";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+const WORKPLACE_QUOTE_HREF = "/contact-us?reason=workplace";
+
+// Typical workplace needs, as the hero's bottom row.
+const HIGHLIGHTS: HeroHighlight[] = [
+  { icon: <Gauge className="size-5" aria-hidden />, title: "Load balancing" },
+  { icon: <CarFront className="size-5" aria-hidden />, title: "Fleet & multi-bay setups" },
+  { icon: <BadgePoundSterling className="size-5" aria-hidden />, title: "Workplace Charging Scheme grant support" },
+];
+
+// Unsplash Licence (free): "White electric car charging at a station", smart-me AG.
+const HERO_IMAGE = "/media/heroes/commercial-workplace-charging.jpg";
 
 export const revalidate = 3600;
 
@@ -21,19 +36,48 @@ export const metadata: Metadata = {
     "Commercial EV charger installation for offices, depots and car parks, backed by the OZEV Workplace Charging Scheme.",
 };
 
-const IMG = "/media/wp";
-
 export default async function WorkplaceChargingPage() {
   const products = await getCommercialCatalog();
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
       <main className="flex-1">
-        <CategoryHero
+        <ChargerHero
+          image={HERO_IMAGE}
+          imageAlt="White electric car plugged into a pedestal charger in a car park"
+          imagePosition="center 60%"
+          imageRight
+          eyebrow="Workplace & Fleet Charging"
           title="Commercial Chargers"
           subtitle="Scalable commercial EV charger installations for offices, depots and car parks, backed by OZEV workplace funding."
-          image={`${IMG}/2025/05/EV_OneStop_Website_Commercial_EV_Chargers_02.png`}
-        />
+          highlights={HIGHLIGHTS}
+        >
+          <Button
+            size="lg"
+            variant="cta"
+            className="mt-5 h-auto min-h-10 px-5 py-2 text-left text-sm whitespace-normal"
+            nativeButton={false}
+            render={<Link href={WORKPLACE_QUOTE_HREF} />}
+          >
+            Request a Free Site Assessment / Workplace Quote
+          </Button>
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/75">
+            <MessageCircle className="size-4 shrink-0" aria-hidden />
+            Prefer to talk?
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-white underline underline-offset-2 hover:text-white/80"
+            >
+              WhatsApp {COMPANY.whatsappDisplay}
+            </a>
+            <span aria-hidden>·</span>
+            <Link href={WORKPLACE_QUOTE_HREF} className="font-medium text-white underline underline-offset-2 hover:text-white/80">
+              Request a callback
+            </Link>
+          </p>
+        </ChargerHero>
 
         <Suspense fallback={null}>
           <CommercialCatalog products={products} />

@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 
+import { SurveyCtaCard } from "@/components/grant-guide/survey-cta-card";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { HelpSection } from "@/components/shared/help-section";
@@ -40,6 +41,8 @@ export async function generateMetadata({
   };
 }
 
+const HOME_SURVEY_SCHEMES = new Set(["renters-and-flat-owners", "residential-landlords", "on-street-parking"]);
+
 export default async function GrantSchemePage({
   params,
 }: {
@@ -51,6 +54,8 @@ export default async function GrantSchemePage({
   if (!scheme) notFound();
 
   const otherSchemes = grantSchemes.filter((s) => s.slug !== scheme.slug);
+  // The virtual survey is for homes, so not on the workplace / education schemes.
+  const showSurvey = scheme.status === "open" && HOME_SURVEY_SCHEMES.has(scheme.slug);
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -175,6 +180,8 @@ export default async function GrantSchemePage({
               </div>
             </Reveal>
 
+            {showSurvey && <SurveyCtaCard />}
+
             {scheme.requirements && (
               <Reveal>
                 <h2 className="font-heading text-lg font-semibold text-foreground">
@@ -246,6 +253,8 @@ export default async function GrantSchemePage({
                 ))}
               </div>
             </Reveal>
+
+            {showSurvey && <SurveyCtaCard />}
 
             <Reveal>
               <div className="flex flex-wrap gap-3 border-t border-foreground/15 pt-8">

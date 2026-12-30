@@ -12,7 +12,19 @@ export const metadata: Metadata = {
     "We're here to help with chargers, installs, and grant eligibility. Get in touch and we'll take it from there.",
 };
 
-export default function ContactUsPage() {
+/** ?reason= → the "Reason for enquiry" option to pre-select (must match the form's list). */
+const REASON_PRESETS: Record<string, string> = {
+  workplace: "Workplace EV Installation",
+};
+
+export default async function ContactUsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
+  // e.g. ?reason=workplace from the Commercial Chargers page.
+  const { reason } = await searchParams;
+  const defaultReason = (reason && REASON_PRESETS[reason]) || "";
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <SiteHeader />
@@ -27,7 +39,7 @@ export default function ContactUsPage() {
         <section className="bg-background">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
-              <ContactForm />
+              <ContactForm defaultReason={defaultReason} />
               <ContactInfo />
             </div>
           </div>

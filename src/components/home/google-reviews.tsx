@@ -8,7 +8,8 @@ import Script from "next/script";
 export function GoogleReviews() {
   return (
     // #F5F5F7 = the widget's header / review-card colour (set in Elfsight).
-    <section className="bg-[#F5F5F7]">
+    // id="reviews": the trust strip's "5.0 on Google" links here (/#reviews).
+    <section id="reviews" className="scroll-mt-24 bg-[#F5F5F7]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="elfsight-app-b3b3cef8-f982-4377-87ec-c239733bf938" data-elfsight-app-lazy />
       </div>

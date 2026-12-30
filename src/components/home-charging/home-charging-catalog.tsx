@@ -5,6 +5,7 @@ import { SlidersHorizontal } from "lucide-react";
 
 import type { Product } from "@/lib/catalog/types";
 import { ProductCard } from "@/components/shared/product-card";
+import { DealFeatureCard, type DealFeature } from "@/components/home-charging/deal-feature-card";
 import { CompareBar } from "@/components/home-charging/compare-bar";
 import { CompareDialog } from "@/components/home-charging/compare-dialog";
 import { Reveal } from "@/components/shared/reveal";
@@ -54,7 +55,11 @@ const filterKeys = [
   "power",
 ];
 
-export function HomeChargingCatalog({ products }: { products: Product[] }) {
+// Featured row: the most-viewed chargers, after the Deal of the Month.
+const FEATURED = [/hypervolt home pro 3/i, /ohme epod/i];
+const FEATURED_BADGE = "Supply Only or Fully Installed";
+
+export function HomeChargingCatalog({ products, deal = null }: { products: Product[]; deal?: DealFeature | null }) {
   const [brands, setBrands] = useFilterParam("brand");
   const [connectionTypes, setConnectionTypes] = useFilterParam("connection");
   const [cableLengths, setCableLengths] = useFilterParam("cable");
@@ -152,6 +157,17 @@ export function HomeChargingCatalog({ products }: { products: Product[] }) {
     () => groupByVariant(filtered, typeOf, lengthOf, products),
     [filtered, products]
   );
+
+  // Only on the unfiltered, Featured-sorted view; one card per variant group.
+  const filtersActive =
+    [brands, connectionTypes, cableLengths, colours, powerOutputs, buckets].some((s) => s.size > 0) || sort !== "featured";
+  const featuredGroups = useMemo(() => {
+    const all = groupByVariant(products, typeOf, lengthOf, products);
+    return FEATURED.map((re) => all.find((g) => g.variants.some((v) => re.test(v.name)))).filter(
+      (g): g is (typeof all)[number] => g !== undefined,
+    );
+  }, [products]);
+  const showFeatured = !filtersActive && (deal !== null || featuredGroups.length > 0);
 
   const filterGroups = (
     <Accordion multiple defaultValue={filterKeys}>
@@ -284,6 +300,24 @@ export function HomeChargingCatalog({ products }: { products: Product[] }) {
                 </select>
               </div>
             </div>
+
+            {showFeatured && (
+              <div className="mt-8 border-b border-border pb-8">
+                <h2 className="text-sm font-semibold tracking-wide text-foreground/70 uppercase">Top picks</h2>
+                <div className="mt-4 grid grid-cols-1 gap-7 sm:grid-cols-2 xl:grid-cols-3">
+                  {deal && <DealFeatureCard deal={deal} />}
+                  {featuredGroups.map((group) => (
+                    <ProductCard
+                      key={`featured-${group.key}`}
+                      variants={group.variants}
+                      compareIds={compareIds}
+                      onToggleCompare={toggleCompare}
+                      badge={FEATURED_BADGE}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
             {groups.length === 0 ? (
               <p className="py-16 text-center text-muted-foreground">

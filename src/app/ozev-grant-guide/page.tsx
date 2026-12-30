@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { SurveyCtaCard } from "@/components/grant-guide/survey-cta-card";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { PageHero } from "@/components/shared/page-hero";
@@ -96,6 +97,7 @@ export default function OzevGrantGuideSelectorPage() {
               </ol>
             </div>
 
+            <SurveyCtaCard className="mt-6" />
           </div>
         </section>
 
@@ -144,6 +146,8 @@ export default function OzevGrantGuideSelectorPage() {
                 </Reveal>
               ))}
             </div>
+
+            <SurveyCtaCard className="mt-8" />
           </div>
         </section>
       </main>

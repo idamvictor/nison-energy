@@ -40,7 +40,8 @@ function splitName(name?: string | null): { first: string; last: string } {
   return { first: parts[0] ?? "", last: parts.slice(1).join(" ") };
 }
 
-export function ContactForm() {
+/** defaultReason: a "Reason for enquiry" option to pre-select (from /contact-us?reason=). */
+export function ContactForm({ defaultReason = "" }: { defaultReason?: string }) {
   const [state, formAction, pending] = useActionState(
     submitEnquiry,
     initialState,
@@ -170,7 +171,7 @@ export function ContactForm() {
           <select
             name="reasonForEnquiry"
             required
-            defaultValue=""
+            defaultValue={defaultReason}
             className={selectClass}
             aria-invalid={!!errors.reasonForEnquiry}
           >

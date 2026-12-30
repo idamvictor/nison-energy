@@ -14,6 +14,7 @@ import {
   Lock,
 } from "lucide-react";
 
+import { SurveyCtaCard } from "@/components/grant-guide/survey-cta-card";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { Button } from "@/components/ui/button";
@@ -288,6 +289,8 @@ export default function RentersFlatOwnersGuide({
               </CardContent>
             </Card>
           </Reveal>
+
+          <SurveyCtaCard className="mt-6" />
 
           {outcome === "pass" && (
             <div ref={guideRef} className="mt-14 scroll-mt-24">
@@ -664,6 +667,8 @@ export default function RentersFlatOwnersGuide({
               </Reveal>
             </div>
           )}
+
+          <SurveyCtaCard className="mt-10" />
         </div>
       </main>
       <SiteFooter />

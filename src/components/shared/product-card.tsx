@@ -31,6 +31,7 @@ export function ProductCard({
   onToggleCompare,
   quickAdd,
   ozevCta,
+  badge,
 }: {
   variants: Product[];
   compareIds?: string[];
@@ -39,6 +40,8 @@ export function ProductCard({
   quickAdd?: boolean;
   /** Homepage cards: "Charger & Install with OZEV grant" button + Klarna line. */
   ozevCta?: boolean;
+  /** Extra chip on the image, e.g. "Supply Only or Fully Installed" (featured row). */
+  badge?: string;
 }) {
   const product = variants.reduce((a, b) => (b.price < a.price ? b : a));
   const sale = saleOf(product.price, product.compareAtPrice);
@@ -62,8 +65,9 @@ export function ProductCard({
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-contain p-6 transition-transform duration-300 group-hover:scale-105"
           />
-          {(sale || product.tags.length > 0) && (
+          {(sale || product.tags.length > 0 || badge) && (
             <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+              {badge && <Badge className="bg-ink text-white">{badge}</Badge>}
               {sale && <SaleBadge sale={sale} />}
               {product.tags.map((tag) => (
                 <Badge key={tag} className={tagClass(tag)}>

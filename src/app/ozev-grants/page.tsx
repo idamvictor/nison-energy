@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { SurveyCtaCard } from "@/components/grant-guide/survey-cta-card";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { HelpSection } from "@/components/shared/help-section";
@@ -104,6 +105,7 @@ export default function OzevGrantsPage() {
 
         <section className="bg-background">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            <SurveyCtaCard className="mb-8" />
             <Reveal>
               <div className="mx-auto max-w-2xl text-center">
                 <SectionKicker center />
@@ -128,6 +130,8 @@ export default function OzevGrantsPage() {
                 </Reveal>
               ))}
             </div>
+
+            <SurveyCtaCard className="mt-10" />
           </div>
         </section>
 
